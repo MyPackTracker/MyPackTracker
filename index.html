@@ -455,6 +455,33 @@
   .cw-row{position:absolute; left:0; right:0; top:0; height:20px; display:flex; align-items:center; justify-content:center; gap:7px; font:700 13px/20px Arial,sans-serif; letter-spacing:.5px; text-transform:uppercase; color:#2b2620; user-select:none; will-change:transform;}
   .cw-row .ci{flex:none; width:18px; height:18px; border-radius:5px; display:grid; place-items:center; background:var(--c);}
   .cw-row .ci svg{width:12px; height:12px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
+  #bagbar{position:absolute; z-index:3; box-sizing:border-box; border:3px solid #000; border-radius:12px; background:#fff; padding:6px; opacity:0; transform:translateY(6px); transition:opacity .25s, transform .25s;}
+  #bagbar.on{opacity:1; transform:none;} body.ipan-on #bagbar{opacity:0; pointer-events:none;}
+  .bb-head{display:flex; align-items:center; gap:6px;} .bb-name{flex:1; display:flex; flex-direction:column; padding-left:4px;} .bb-name b{font:700 15px Georgia,serif; color:#2b2620;} .bb-name small{font:11px Arial; color:#8a8378;}
+  .bb-del{height:34px; display:flex; align-items:center; gap:5px; padding:0 10px; border:3px solid #000; border-radius:8px; background:#fff; font:700 11px Arial; text-transform:uppercase; color:#a83232;} .bb-del svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2;}
+  .bb-del.armed{background:#a83232; color:#fff;}
+  .bb-sw{display:grid; grid-template-columns:repeat(8,1fr); gap:4px; margin-top:6px;} .bb-sw button{aspect-ratio:1.6; border:2px solid #000; border-radius:6px;} .bb-sw button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #000;}
+  .stage .packs-btn{position:absolute; right:8px; top:8px; height:34px; z-index:2; padding:0 12px; border:3px solid #000; border-radius:8px; background:#2b2620; color:#f6f1e6; font:700 .64rem Arial,sans-serif; letter-spacing:.06em; text-transform:uppercase; transition:opacity .2s, transform .3s var(--spring);}
+  .stage.zoomed .packs-btn{opacity:0; transform:translateY(-8px); pointer-events:none;}
+  .pb-row{display:flex; gap:6px; margin-bottom:6px;} .pb-use{flex:1; text-align:left; border:3px solid #000; border-radius:8px; background:#fff; padding:8px 12px; display:flex; flex-direction:column; gap:2px; font:700 15px Georgia,serif; color:#2b2620;} .pb-use small{font:12px Arial; color:#8a8378;}
+  .pb-row.on .pb-use{background:#e2c27a;} .pb-edit{width:52px; border:3px solid #000; border-radius:8px; background:#fff; display:grid; place-items:center;} .pb-edit svg{width:20px; height:20px; fill:none; stroke:#2b2620; stroke-width:2;}
+  .pb-new{width:100%; height:45px; border:3px dashed #000; border-radius:8px; background:transparent; font:700 13px Arial; letter-spacing:.06em; text-transform:uppercase; color:#2b2620; margin-top:4px;}
+  #pb-note:empty{display:none;}
+  .pb-top{display:grid; grid-template-columns:1fr 1fr; gap:6px;} .pb-top .lab,.pb-wheels .lab{margin-top:2px;}
+  .pb-wheels{display:grid; grid-template-columns:1fr .7fr 1fr; gap:6px;}
+  .pb-wh .cw-row{font-size:11px; letter-spacing:.3px;}
+  .pb-pair .mp-side svg{max-height:190px;}
+  .pb-chips{display:grid; grid-template-columns:repeat(3,1fr); gap:4px;}
+  .pb-chip{height:32px; border:3px solid #000; border-radius:8px; background:#fff; font:700 10.5px Arial; letter-spacing:.3px; text-transform:uppercase; color:#8a8378; padding:0 4px;}
+  .pb-chip.on{background:#2f5d50; color:#f6f1e6;}
+  #pb-note{font-size:11px; margin:4px 0 0;}
+  .pb-delx{width:100%; height:32px; margin-top:6px; border:3px solid #a83232; border-radius:8px; background:#fff; color:#a83232; font:700 11px Arial; text-transform:uppercase;}
+  .pb-list{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;}
+  .pb-tog{display:flex; align-items:center; justify-content:space-between; gap:6px; height:45px; border:3px solid #000; border-radius:8px; background:#fff; padding:0 10px; font:700 12px Arial; color:#8a8378; text-align:left;}
+  .pb-tog i{flex:none; width:34px; height:20px; border-radius:10px; background:#d8d2c6; position:relative; transition:background .2s;} .pb-tog i:after{content:''; position:absolute; left:3px; top:3px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .2s;}
+  .pb-tog.on{color:#2b2620;} .pb-tog.on i{background:#2f5d50;} .pb-tog.on i:after{transform:translateX(14px);}
+  .pb-pack .ms{cursor:pointer;} .pb-pack .ms .sec-shape{fill:#f6f1e6;}
+  .pb-ghost{cursor:pointer;} .pb-ghost path{fill:rgba(246,241,230,.35); stroke:#8a8378; stroke-width:3; stroke-dasharray:7 6;} .pb-ghost text{font:700 34px Arial; fill:#8a8378;}
 </style>
 </head>
 <body>
@@ -642,8 +669,8 @@ function foodStats(f){
 /* what's in a section, heaviest at the bottom */
 function contents(sid){
   const out=[];
-  S.items.filter(i=>i.sec===sid && !i.worn).forEach(i=>out.push({id:i.id, kind:'item', name:i.name, cat:i.cat, size:+i.size||1, g:(+i.g||0)*(+i.qty||1), qty:+i.qty||1, cons:i.cons, icon:i.icon, col:i.col, bag:i.bag}));
-  S.foods.filter(f=>f.sec===sid && foodLeft(f)>0).forEach(f=>{ const g=foodLeft(f)*(+f.g||0); out.push({id:f.id, kind:'food', name:f.name, cat:'food', col:f.col, size:Math.max(1,Math.min(4,Math.ceil(g/300))), g, left:foodLeft(f), unit:f.unit}); });
+  S.items.filter(i=>secOf(i.sec)===sid && !i.worn).forEach(i=>out.push({id:i.id, kind:'item', name:i.name, cat:i.cat, size:+i.size||1, g:(+i.g||0)*(+i.qty||1), qty:+i.qty||1, cons:i.cons, icon:i.icon, col:i.col, bag:i.bag}));
+  S.foods.filter(f=>secOf(f.sec)===sid && foodLeft(f)>0).forEach(f=>{ const g=foodLeft(f)*(+f.g||0); out.push({id:f.id, kind:'food', name:f.name, cat:'food', col:f.col, size:Math.max(1,Math.min(4,Math.ceil(g/300))), g, left:foodLeft(f), unit:f.unit}); });
   return out.sort((a,b)=>b.g-a.g);
 }
 
@@ -718,7 +745,7 @@ function renderFooter(){
    views
    ========================================================= */
 let lastTabIdx=0;
-function render(opts={}){
+function render(opts={}){ applyPackSpec();
   const idx=TABS.findIndex(t=>t[0]===ui.tab);
   const app=$('#app');
   const dir=opts.dir ?? (idx>=lastTabIdx?'in-r':'in-l');
@@ -3360,7 +3387,7 @@ function mkBottle(it,x0,y,w,h,k,mode,peek,fh){
 function layoutBlocks(x,G,k,items){
   const [ix,iy,iw,ih]=G.inner, bottom=iy+ih;
   const gap=lerp(1.4,3,k), mode=k>.55?1:0, out=[];
-  if(x.id==='under'){   /* rolled pads and sacks fill the strap slot */
+  if(x.id==='under'||x.strap){   /* rolled pads and sacks fill the strap slot */
     const used=items.reduce((a,c)=>a+c.size,0)||1; let y=bottom;
     for(const it of items){ const h=Math.max(4,ih*it.size/used-gap); y-=h+(items.length>1?gap:0); out.push(mkRoll(it,ix,y,iw,h,k,mode)); }
     return {water:null, blocks:out};
@@ -3414,7 +3441,7 @@ function layoutBlocks(x,G,k,items){
   const zb=ui.bagZoom&&ui.zoom===x.id?ui.bagZoom:null;
   const zbB=zb&&(S.bags||[]).find(b=>b.id===zb), ztop=zbB?(zbB.in||zbB.id):null;
   for(const p of P.L){ if(ztop&&p.bag&&p.bag.id===ztop){ const R=bagZoomRect(G,k,p.lay); out.push({it:p.it, tile:1, k, key:p.key, rot:0, bag:p.bag, lay:p.lay, x:R.x, y:R.y, w:R.w, h:R.h, zoomed:1, faded:zbB.in?1:0});
-      if(zbB.in) out.push({it:{id:'bag:'+zbB.id, kind:'bag'}, tile:1, k, key:'drybag', rot:0, bag:zbB, lay:bagLayout(zbB), x:R.x, y:R.y, w:R.w, h:R.h, zoomed:1}); continue; }
+      if(zbB.in){ const Rz=p.lay&&p.lay.bear?bagZoomRect(G,k,null):R; out.push({it:{id:'bag:'+zbB.id, kind:'bag'}, tile:1, k, key:'drybag', rot:0, bag:zbB, lay:bagLayout(zbB), x:Rz.x, y:Rz.y, w:Rz.w, h:Rz.h, zoomed:1}); } continue; }
     out.push({it:p.it, tile:1, k, key:p.key, rot:p.rot, bag:p.bag, lay:p.lay, faded:!!zb, x:ox+(p.x-x0)*cell, y:oy+(p.y-y0)*cell, w:p.w*cell, h:p.h*cell}); }
   return {water, blocks:out, zones:null};
 }
@@ -3483,10 +3510,10 @@ function packSVG(opts){
     <pattern id="cordura" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="4" height="4" fill="#3a3029"/><path d="M0 0H4" stroke="#4a3f36" stroke-width="1.4"/></pattern>
   </defs>
   <g id="rest"><g class="deco">${ui.side==='back'?`
-    <rect x="74" y="262" width="212" height="122" rx="4" fill="#f6f1e6" stroke="#000" stroke-width="3"/>
-    <rect x="76" y="264" width="15" height="118" fill="url(#hatch)"/>`:`
-    <path d="M166 72C166 50 194 50 194 72" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>
-    <path d="${SEC.lid.d}" fill="#f6f1e6" stroke="#000" stroke-width="3"/>
+    ${normSpec(curDecoSpec()).front==='none'?'':`<rect x="74" y="262" width="212" height="122" rx="4" fill="#f6f1e6" stroke="#000" stroke-width="3"/>
+    <rect x="76" y="264" width="15" height="118" fill="url(#hatch)"/>`}`:`
+    ${hasSec('lid')?`${normSpec(curDecoSpec()).top==='lid'?`<path d="M166 72C166 50 194 50 194 72" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>`:''}
+    <path d="${SEC.lid.d}" fill="#f6f1e6" stroke="#000" stroke-width="3"/>`:''}
     <rect x="74" y="150" width="212" height="234" rx="4" fill="#f6f1e6" stroke="#000" stroke-width="3"/>
     <rect x="76" y="152" width="15" height="230" fill="url(#hatch)"/>
     <path d="M180 164V312" stroke="#000" stroke-width="1.2" stroke-dasharray="3 4" opacity=".45"/>
@@ -3498,14 +3525,14 @@ function packSVG(opts){
   for(const x of order) s+=secG(x);
   s+=`</g>
   <g class="topdeco">${ui.side==='back'?`
-    <rect x="87.5" y="151.5" width="12" height="109" fill="url(#hatch)"/>
+    ${normSpec(curDecoSpec()).front==='none'?`<rect x="75.5" y="151.5" width="13" height="${SEC.main.b[3]-3}" fill="url(#hatch)"/>`:`<rect x="87.5" y="151.5" width="12" height="109" fill="url(#hatch)"/>`}
     <rect x="100" y="160" width="164" height="6" rx="3" fill="none" stroke="#000" stroke-width="1.6"/>
-    <g class="lidzip">${zipper(120,236,106)}</g>${zipper(128,228,300)}`:`
+    ${hasSec('lid')&&normSpec(curDecoSpec()).top==='lid'?`<g class="lidzip">${zipper(120,236,106)}</g>`:''}${packExtraDeco('back')}`:`
     <path d="M126 196H234" stroke="#000" stroke-width="7" stroke-linecap="round"/><path d="M126 196H234" stroke="#6b5646" stroke-width="3.4" stroke-linecap="round"/>
     <rect x="172" y="190" width="16" height="12" rx="2.5" fill="#c49a3a" stroke="#000" stroke-width="1.6"/>
     <path d="M77 346H100M260 346H283" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M77 346H100M260 346H283" stroke="#6b5646" stroke-width="4" stroke-linecap="round"/>
     <rect x="84" y="340" width="9" height="12" rx="2" fill="#c49a3a" stroke="#000" stroke-width="1.5"/><rect x="267" y="340" width="9" height="12" rx="2" fill="#c49a3a" stroke="#000" stroke-width="1.5"/>
-    ${zipper(98,130,220)}${zipper(230,262,220)}${zipper(108,150,330)}${zipper(210,252,330)}`}
+    ${hasSec('shl')?zipper(98,130,220):''}${hasSec('shr')?zipper(230,262,220):''}${hasSec('hip')?zipper(108,150,330):''}${hasSec('hipr')?zipper(210,252,330):''}${packExtraDeco('front')}`}
   </g>
   <g class="labels">${SECS.filter(x=>inView(x)).map(x=>vsec(x)).map(x=>{ const [lx,ly,rot]=x.l; return `<text class="lbl ${x.out?'out':''}" x="${lx}" y="${ly}" text-anchor="middle" ${rot?`transform="rotate(${rot} ${lx} ${ly})"`:''}>${x.lbl}</text>`; }).join('')}</g></g>
   <g id="fg">${ui.zoom?secG(vsec(SEC[ui.zoom])):''}</g>`;
@@ -3526,7 +3553,7 @@ function viewPack(opts){
   return `<div class="card stage full ${ui.zoom?'zoomed':''} ${ui.zoom==='hyd'?'zhyd':''}" id="stage">
     ${packSVG({dropAll:opts.anim||ui.firstPack})}
     <button class="zoom-out coinbtn" data-act="unzoom" aria-label="Back">${COINS}</button>
-    <div class="seg side-seg"><button data-act="side" data-side="back" class="${ui.side==='back'?'on':''}">Back</button><button data-act="side" data-side="front" class="${ui.side==='front'?'on':''}">Front</button></div>
+    <button class="packs-btn" data-act="packs">${esc(curPack().name)} ▾</button><div class="seg side-seg"><button data-act="side" data-side="back" class="${ui.side==='back'?'on':''}">Back</button><button data-act="side" data-side="front" class="${ui.side==='front'?'on':''}">Front</button></div>
     <div class="seg wbar"><button data-act="drink" data-ml="250">Sip</button><button data-act="drink" data-ml="500">Gulp</button><button data-act="fill">Fill</button><button data-act="empty" class="danger">Dump</button></div>
     ${empty?`<div class="stage-empty"><button class="add-btn" data-act="sample"><i>+</i>Load a sample pack</button></div>`:`<div class="hint">Tap a pocket to zoom in</div>`}
   </div>`;
@@ -3963,17 +3990,21 @@ function openIconPicker(cur,onDone){
    plus one row on top for the roll-top. Closed shows the bag; open shows what's inside, same footprint.
    ========================================================= */
 const BAG_DEF={name:'Dry bag', col:'#2f5f7a'};
-function bagsIn(sid){ return (S.bags||[]).filter(b=>b.sec===sid&&!b.in); }
-function bagsAll(sid){ return (S.bags||[]).filter(b=>b.sec===sid); }
+function bagsIn(sid){ return (S.bags||[]).filter(b=>secOf(b.sec)===sid&&!b.in); }
+function bagsAll(sid){ return (S.bags||[]).filter(b=>secOf(b.sec)===sid); }
 function bagsInside(bag){ return (S.bags||[]).filter(b=>b.in===bag.id); }
 const isZip=b=>b&&b.type==='zip';
+/* bear canister: a hard see-through blue canister, always 4 x 6, holds any amount (its contents just get smaller) */
+const isBear=b=>b&&b.type==='bear';
 /* a bag is drawn open when it is the zoomed one, or a zip bag inside it is */
 function bagOpen(bag){ if(ui.bagZoom===bag.id) return true; const z=(S.bags||[]).find(x=>x.id===ui.bagZoom); return !!(z&&z.in===bag.id); }
 /* zip bags inside a dry bag pack as cards among its items */
 function nestExtra(bag){ return bagsInside(bag).map(z=>{ const L=bagLayout(z); return {it:{id:'bag:'+z.id, kind:'bag', cat:'other'}, key:'drybag', span:[L.w,L.h], norot:1, bag:z, lay:L}; }); }
-function bagItems(bag){ return contents(bag.sec).filter(i=>i.kind==='item'&&i.bag===bag.id); }
+function bagItems(bag){ return contents(secOf(bag.sec)).filter(i=>i.kind==='item'&&i.bag===bag.id); }
 function bagLayout(bag){
-  const its=bagItems(bag), ex=nestExtra(bag), zip=isZip(bag); if(!its.length&&!ex.length) return {w:1,h:1,cu:1,ru:1,L:[]};
+  const its=bagItems(bag), ex=nestExtra(bag), zip=isZip(bag);
+  if(isBear(bag)){ if(!its.length&&!ex.length) return {w:4,h:6,cu:1,ru:1,L:[],bear:1}; const P=tilePack('bag:'+bag.id,its,.67,ex); return {w:4,h:6,cu:1,ru:1,L:P.L,bear:1}; }
+  if(!its.length&&!ex.length) return {w:1,h:1,cu:1,ru:1,L:[]};
   const bounds=P=>{ const x0=Math.min(...P.L.map(p=>p.x)), y0=Math.min(...P.L.map(p=>p.y)); return {x0,y0,Cu:Math.max(...P.L.map(p=>p.x+p.w))-x0, Ru:Math.max(...P.L.map(p=>p.y+p.h))-y0}; };
   const P0=tilePack('bag:'+bag.id,its,1,ex), b0=bounds(P0), A=P0.L.reduce((t,p)=>t+p.w*p.h,0);
   let w,h;
@@ -3993,22 +4024,43 @@ let BGI=0; const BAGB={}, SQL={};
 /* contents packed to a square bag body: open bags are always square */
 function sqLay(bag,aw,ah){ const its=bagItems(bag), ex=nestExtra(bag), sig=its.map(i=>i.id+tileKey(i)).join(',')+'|'+ex.map(e=>e.it.id+e.span).join(',')+'|'+Math.round(aw)+'x'+Math.round(ah);
   /* a cached layout keeps its places but always points at the items as they are now (colour, count, name) */
-  if(SQL[bag.id]&&SQL[bag.id].sig===sig){ const c=SQL[bag.id].L, by=new Map([...its.map(i=>[i.id,{it:i}]), ...ex.map(e=>[e.it.id,e])]);
+  const sk=bag.id+'|'+Math.round(aw)+'x'+Math.round(ah);
+  if(SQL[sk]&&SQL[sk].sig===sig){ const c=SQL[sk].L, by=new Map([...its.map(i=>[i.id,{it:i}]), ...ex.map(e=>[e.it.id,e])]);
     return {...c, L:c.L.map(p=>{ const l=by.get(p.it.id); return l?{...p, it:l.it, ...(l.lay?{lay:l.lay, bag:l.bag}:{})}:p; })}; }
   const bounds=P=>{ const x0=Math.min(...P.L.map(p=>p.x)), y0=Math.min(...P.L.map(p=>p.y)); return {x0,y0,Cu:Math.max(...P.L.map(p=>p.x+p.w))-x0, Ru:Math.max(...P.L.map(p=>p.y+p.h))-y0}; };
   /* biggest cards first; when two layouts give the same size, take the one with fewer empty spots */
   let best=null; for(const asp of [.5,.6,.67,.75,.85,1,1.2,1.33,1.4,1.5,1.7,2,aw/ah]){ const Q=tilePack('bag:'+bag.id,its,asp,ex), q=bounds(Q), c=Math.min(aw/q.Cu, ah/q.Ru); if(!best||c>best.c+.01||(Math.abs(c-best.c)<=.01&&q.Cu*q.Ru<best.q.Cu*best.q.Ru)) best={c,Q,q}; }
-  const L={cu:best.q.Cu, ru:best.q.Ru, L:best.Q.L.map(p=>({...p, x:p.x-best.q.x0, y:p.y-best.q.y0}))}; SQL[bag.id]={sig,L}; return L; }
+  const L={cu:best.q.Cu, ru:best.q.Ru, L:best.Q.L.map(p=>({...p, x:p.x-best.q.x0, y:p.y-best.q.y0}))}; SQL[sk]={sig,L}; return L; }
 function bagCard(b){
   const bag=b.bag, Lb=b.lay, zip=isZip(bag), c=bag.col||BAG_DEF.col, open=b.forceOpen||(!b.nest&&bagOpen(bag)), id='bg'+(++BGI);
   if(!b.tw&&!b.nest) BAGB[bag.id]=b;
   const g=b.nest?0:gapU(b.k||0), x=b.x+g/2, y=b.y+g/2, w=Math.max(.5,b.w-g), h=Math.max(.5,b.h-g);
   /* same drawing open or closed: units are 100 per grid square, so zooming only scales it */
-  const W=b.Wu||(open?Math.max(Lb.w,Lb.h):Lb.w)*100, H=W*h/w, dk=shadeC(c,-.22), lt=shadeC(c,.25), cream='#f6f1e6';
+  const bear=isBear(bag), W=b.Wu||(open?Math.max(Lb.w,Lb.h):Lb.w)*100, H=W*h/w, dk=shadeC(c,-.22), lt=shadeC(c,.25), cream='#f6f1e6';
   const HF="PackHand,'Bradley Hand','Segoe Print','Marker Felt','Chalkboard SE','Comic Sans MS',cursive", nm=bag.name||'Bag';
   let s=`<svg x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" overflow="visible">`;
   let iy, bot, body, over='';
-  if(!zip){
+  if(bear){
+    /* bear canister: a tall see-through blue cylinder with a black screw lid; inside shows through, blurred until it's opened */
+    const L=74, r=26; bot=8; iy=L+4; const tc=bag.col||'#3f7fc1';   /* the tint follows the colour you pick */
+    body=`M8 ${L-6}H${W-8}V${H-6-r}Q${W-8} ${H-6} ${W-8-r} ${H-6}H${8+r}Q8 ${H-6} 8 ${H-6-r}Z`;
+    s+=`<defs><clipPath id="${id}"><path d="${body}"/></clipPath><filter id="${id}f" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${b.blur!=null?b.blur:open?0:7}"/></filter>`
+      +`<linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="${shadeC(tc,.5)}"/><stop offset=".22" stop-color="${shadeC(tc,.2)}"/><stop offset=".75" stop-color="${tc}"/><stop offset="1" stop-color="${shadeC(tc,-.3)}"/></linearGradient></defs>`
+      +`<path d="${body}" fill="url(#${id}g)" fill-opacity="${open?.28:.55}"/>`;
+    let rings=''; for(const f of [.36,.62,.86]){ const yy=L+(H-L)*f; rings+=`<rect x="8" y="${yy}" width="${W-16}" height="10" fill="${shadeC(tc,-.3)}" opacity=".35"/>`; }
+    /* once it's open and in focus, the rings and the shaded side go, so the contents read clearly */
+    const clear=open&&b.blur==null;
+    over=`<g clip-path="url(#${id})" pointer-events="none"><path d="${body}" fill="${tc}" opacity="${open?.1:.42}"/>${clear?'':rings}`
+      +`<rect x="${W*.1}" y="${L}" width="${W*.09}" height="${H-L-8}" fill="#fff" opacity="${open?.14:.32}"/><rect x="${W*.23}" y="${L}" width="${W*.03}" height="${H-L-8}" fill="#fff" opacity="${open?.1:.22}"/>`
+      +(clear?'':`<rect x="${W*.8}" y="${L}" width="${W*.12}" height="${H-L-8}" fill="${shadeC(tc,-.62)}" opacity=".22"/>`)+`</g>`
+      +`<path d="${body}" fill="none" stroke="${shadeC(tc,-.42)}" stroke-width="5" pointer-events="none"/>`
+      +`<rect x="2" y="4" width="${W-4}" height="${L}" rx="16" fill="#26282b" pointer-events="none"/>`
+      +[...Array(13)].map((_,i)=>`<rect x="${14+i*(W-28)/13}" y="12" width="${(W-28)/13*.5}" height="${L-16}" rx="3" fill="#3a3d41" pointer-events="none"/>`).join('')
+      +`<rect x="2" y="4" width="${W-4}" height="10" rx="5" fill="#45494e" pointer-events="none"/>`
+      +`<rect x="${W/2-34}" y="${L/2-8}" width="68" height="22" rx="6" fill="#4a4e53" pointer-events="none"/><rect x="${W/2-24}" y="${L/2-2}" width="48" height="10" rx="3" fill="#1d1f21" pointer-events="none"/>`;
+    if(!open){ const fs=Math.min(40,(W-60)/Math.max(3,nm.length*.5)), pw=Math.min(W-60,nm.length*fs*.55+30);
+      over+=`<g transform="rotate(-2 ${W/2} ${L+40+fs})" pointer-events="none"><rect x="${W/2-pw/2}" y="${L+24}" width="${pw}" height="${fs*1.5}" rx="6" fill="#fff" opacity=".93"/><text x="${W/2}" y="${L+24+fs*.78}" text-anchor="middle" dominant-baseline="central" style="font:700 ${fs}px ${HF};fill:#2b2620">${esc(nm)}</text></g>`; }
+  } else if(!zip){
     const R=44, top=R/2; bot=14; iy=R+2;
     body=`M4 ${top}H${W-4}V${H-16}Q${W-4} ${H-2} ${W-18} ${H-2}H18Q4 ${H-2} 4 ${H-16}Z`;
     let dia=''; for(let t=-H;t<W+H;t+=24){ dia+=`M${t} ${top}L${t+(H-top)} ${H}M${t} ${H}L${t+(H-top)} ${top}`; }
@@ -4041,7 +4093,23 @@ function bagCard(b){
     return `<g ${live?`data-bagitem="${p.it.id}"`:''} ${fo}>${shadowOf(cx,cy,cw,ch,op)}<svg x="${cx}" y="${cy}" width="${cw}" height="${ch}" overflow="visible"><rect x="${sw/2}" y="${sw/2}" width="${cw-sw}" height="${ch-sw}" rx="${rx}" fill="${T.c}" style="stroke:#f6f1e6;stroke-width:${sw}px"/><svg x="${ip}" y="${ip}" width="${cw-ip*2}" height="${ch-ip*2}" viewBox="${T.vb}" preserveAspectRatio="xMidYMid meet">${T.sil}</svg></svg>${qtyCoin(cx,cy,cw,ch,p.it.qty)}</g>`; };
   const fo=b.fade!=null?`style="opacity:${b.fade.toFixed(2)}"`:'';
   const inner=bagsInside(bag), loose=bagItems(bag);
-  if(!open&&!zip){
+  if(bear){
+    /* everything fits: the cards shrink to the canister, 8px from its walls, 4px apart; blurred while it's closed.
+       While it opens or closes, each card glides from its place in the tall canister to its place in the square one. */
+    if(Lb.L.length){
+      const place=(Wx,Hx,mm,gg)=>{ const x0=8+mm, x1=Wx-8-mm, y0=iy+mm, y1=Hx-6-mm, aw=x1-x0+gg, ah=y1-y0+gg;
+        const L=sqLay(bag,aw,ah), cell=Math.min(aw/L.cu,ah/L.ru), ox=x0-gg/2+(aw-cell*L.cu)/2, oy=y0-gg/2+(ah-cell*L.ru)/2, bw=x1-x0, bh=y1-y0, m=new Map();
+        for(const p of L.L) m.set(p.it.id,{p, fx:(ox+p.x*cell+gg/2-x0)/bw, fy:(oy+p.y*cell+gg/2-y0)/bh, fw:(p.w*cell-gg)/bw, fh:(p.h*cell-gg)/bh});
+        return m; };
+      const t0=b.mix!=null?b.mix:(open?1:0), mmN=(3+5*t0)*upx, bx0=8+mmN, by0=iy+mmN, bw=W-8-mmN-bx0, bh=H-6-mmN-by0;
+      const cw0=Lb.w*100, A=place(cw0,cw0*Lb.h/Lb.w,3*upx,2*upx), Bo=place(Math.max(Lb.w,Lb.h)*100,Math.max(Lb.w,Lb.h)*100,8*upx,4*upx), t=b.mix!=null?b.mix:(open?1:0), E=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      s+=`<g clip-path="url(#${id})"><g ${open&&b.blur==null?'':`filter="url(#${id}f)"`}>`;
+      for(const [k,a] of A){ const o=Bo.get(k)||a, lp=(u,v)=>u+(v-u)*E, p=a.p;
+        const cx=bx0+lp(a.fx,o.fx)*bw, cy=by0+lp(a.fy,o.fy)*bh, cw=lp(a.fw,o.fw)*bw, ch=lp(a.fh,o.fh)*bh;
+        if(p.bag){ const hide=ui.bagZoom===p.bag.id?'opacity:0;':''; s+=`<g ${open?`data-zipin="${p.bag.id}"`:''} style="${hide}">${shadowOf(cx,cy,cw,ch,.32)}${bagCard({bag:p.bag, lay:p.lay, x:cx, y:cy, w:cw, h:ch, nest:1, upx:upx})}</g>`; continue; }
+        s+=cardOf(o.p||p,cx,cy,cw,ch,open,fo,open?.32:.2); }
+      s+='</g></g>'; }
+  } else if(!open&&!zip){
     const py=iy+ih/2-(nIn?11:0), big=Math.min(64,(H-44)*.28,(W-30)/Math.max(3,nm.length*.46));
     s+=`<g transform="rotate(-3 ${W/2} ${py})">`
       +`<text x="${W/2}" y="${py}" text-anchor="middle" dominant-baseline="central" style="font:700 ${big}px ${HF};fill:#fff">${esc(nm)}</text>`
@@ -4079,9 +4147,14 @@ function tweenSvg(el,from,to,ms,done){ const t0=performance.now(), ease=t=>t<.5?
   requestAnimationFrame(step); }
 function tweenBag(id,from,to,ms,opening,done){ const t0=performance.now(), ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const step=now=>{ const blk=document.querySelector(`#pk .sec.act [data-bag="${id}"]`), B=BAGB[id]; if(!blk||!B){ done&&done(); return; }
-    const p=Math.min(1,(now-t0)/ms), e=ease(p), g=gapU(B.k||0), r=[0,1,2,3].map(i=>from[i]+(to[i]-from[i])*e), wc=B.lay.w*100, wo=Math.max(B.lay.w,B.lay.h)*100, Wu=opening?wc+(wo-wc)*e:wo+(wc-wo)*e;
-    blk.innerHTML=bagCard({...B, tw:1, Wu, mix:opening?e:1-e, x:r[0]-g/2, y:r[1]-g/2, w:r[2]+g, h:r[3]+g, fade:opening?Math.max(0,Math.min(1,(p-.3)/.7)):null});
-    if(p<1) requestAnimationFrame(step); else { blk.innerHTML=bagCard(B); done&&done(); } };
+    const p=Math.min(1,(now-t0)/ms), e=ease(p), g=gapU(B.k||0), r=[0,1,2,3].map(i=>from[i]+(to[i]-from[i])*e), wc=B.lay.w*100, wo=Math.max(B.lay.w,B.lay.h)*100, bl=isBear(B.bag)?7:null, Wu=opening?wc+(wo-wc)*e:wo+(wc-wo)*e;
+    blk.innerHTML=bagCard({...B, tw:1, Wu, blur:bl, mix:opening?e:1-e, x:r[0]-g/2, y:r[1]-g/2, w:r[2]+g, h:r[3]+g, fade:opening?Math.max(0,Math.min(1,(p-.3)/.7)):null});
+    if(p<1) requestAnimationFrame(step); else {
+      /* a bear canister grows to its full size still blurred, then its contents come into focus */
+      if(opening&&isBear(B.bag)){ blk.innerHTML=bagCard({...B, blur:7}); const fe=blk.querySelector('feGaussianBlur'), t1=performance.now();
+        const un=n2=>{ const q=Math.min(1,(n2-t1)/260); if(fe) fe.setAttribute('stdDeviation',(7*(1-q)).toFixed(2)); if(q<1) requestAnimationFrame(un); else { blk.innerHTML=bagCard(B); done&&done(); } };
+        requestAnimationFrame(un); return; }
+      blk.innerHTML=bagCard(B); done&&done(); } };
   requestAnimationFrame(step); }
 function bagEls(id){ const g=document.querySelector(`#pk .sec.act [data-bag="${id}"]`); return {g, s:g&&g.firstElementChild, others:[...document.querySelectorAll('#pk .sec.act .blk')].filter(x=>x!==g)}; }
 function svgPt(el,X,Y){ const m=el.getScreenCTM().inverse(), p=new DOMPoint(X,Y).matrixTransform(m); return [p.x,p.y]; }
@@ -4137,13 +4210,13 @@ function itemActions(id){
   const body=`<div class="ia-head"><span class="ic-t">${iconSq(tileKey(it),it.col)}</span><b>${esc(it.name)}</b></div>`
     +(inBag?row('out',`Take out of ${esc(inBag.name)}`,'Back into the pocket'):'')
     +others.map(b=>row('in',`${inBag?'Move to':'Put in'} ${esc(b.name)}`,`${countDeep(b)} inside`,`data-bag="${b.id}"`)).join('')
-    +row('new','Put in a new dry bag','Makes a bag in this pocket')+row('newzip','Put in a new zip bag','Clear bag, can go in a dry bag')
+    +row('new','Put in a new dry bag','Makes a bag in this pocket')+row('newzip','Put in a new zip bag','Clear bag, can go in a dry bag')+row('newbear','Put in a new bear canister','Blue see-through canister, holds anything')
     +row('edit','Edit item','Name, icon, where it goes')
     +`<button class="del-btn" id="ia-del">Remove item</button>`;
   openSheet('Item',body,null); $('#sh-save').style.visibility='hidden';
   $('#sh-body').onclick=e=>{ const b=e.target.closest('[data-ia]'); if(!b) return; const a=b.dataset.ia;
     if(a==='edit'){ closeSheet(); setTimeout(()=>itemForm(it),320); return; }
-    if(a==='new'||a==='newzip'){ closeSheet(); setTimeout(()=>bagForm(null,[it.id],a==='newzip'?'zip':'dry'),320); return; }
+    if(a==='new'||a==='newzip'||a==='newbear'){ closeSheet(); setTimeout(()=>bagForm(null,[it.id],({newzip:'zip',newbear:'bear'})[a]||'dry'),320); return; }
     if(a==='out'){ delete it.bag; toast(`Took ${it.name} out`); }
     if(a==='in'){ const bg=S.bags.find(x=>x.id===b.dataset.bag); it.bag=bg.id; toast(`Put ${it.name} in ${bg.name}`); }
     save(); closeSheet(); refresh(); };
@@ -4152,20 +4225,21 @@ function itemActions(id){
 
 /* make or edit a bag: name, colour, pocket, what goes in */
 function bagForm(bag, preset=[], type0='dry'){
-  const isNew=!bag; bag=bag||{id:uid(), name:'', col:SWATCHES[11], sec:ui.zoom||'main', type:type0==='zip'?'zip':undefined};
-  let sec=bag.sec, col=bag.col, typ=isZip(bag)?'zip':'dry', inside=bag.in||'';
+  const isNew=!bag; bag=bag||{id:uid(), name:'', col:SWATCHES[11], sec:ui.zoom||'main', type:type0==='zip'||type0==='bear'?type0:undefined};
+  let sec=bag.sec, col=bag.col, typ=isZip(bag)?'zip':isBear(bag)?'bear':'dry', inside=bag.in||'';
+  const TN={dry:'dry bag',zip:'zip bag',bear:'bear canister'};
   const chosen=new Set(isNew?preset:S.items.filter(i=>i.bag===bag.id).map(i=>i.id));
   const list=()=>S.items.filter(i=>!i.worn&&i.sec===sec&&(!i.bag||i.bag===bag.id||(typ==='zip'&&inside&&i.bag===inside)||chosen.has(i.id))).sort((a,b)=>(b.bag===bag.id)-(a.bag===bag.id)||(b.bag===inside&&!!inside)-(a.bag===inside&&!!inside));
   const draw=()=>`<div class="bag-pick" id="bg-items">${list().map(i=>`<button class="bp ${chosen.has(i.id)?'on':''}" data-it="${i.id}"><span class="ic-t">${iconSq(tileKey(i),i.col)}</span><b>${esc(i.name)}</b></button>`).join('')||'<div class="note">Nothing loose in this pocket yet.</div>'}</div>`;
   const body=`<div class="lab">Name</div><div class="field"><input id="bg-name" value="${esc(bag.name)}" placeholder="Kitchen" autocomplete="off"></div>
-    <div class="lab">Type</div><div class="seg2" id="bg-type"><button data-ty="dry" class="${typ==='dry'?'on':''}">Dry bag</button><button data-ty="zip" class="${typ==='zip'?'on':''}">Zip bag · clear</button></div>
+    <div class="lab">Type</div><div class="seg2" id="bg-type"><button data-ty="dry" class="${typ==='dry'?'on':''}">Dry bag</button><button data-ty="zip" class="${typ==='zip'?'on':''}">Zip bag · clear</button><button data-ty="bear" class="${typ==='bear'?'on':''}">Bear canister</button></div>
     <div id="bg-inw"></div>
     <div class="lab">Colour</div><div class="ip-sw" id="bg-sw">${SWATCHES.map(c=>`<button class="sw ${c===col?'on':''}" data-col="${c}" style="background:${c}"></button>`).join('')}</div>
     <div class="lab">Pocket</div>${miniPack(sec)}
     <div class="lab">What's inside · tap to put in or take out</div><div id="bg-wrap">${draw()}</div>
     ${isNew?'':`<button class="del-btn" id="bg-del">Empty and remove bag</button>`}`;
-  openSheet(isNew?(typ==='zip'?'New zip bag':'New dry bag'):(typ==='zip'?'Edit zip bag':'Edit dry bag'), body, ()=>{
-    bag.name=$('#bg-name').value.trim()||(typ==='zip'?'Zip bag':'Dry bag'); bag.col=col; bag.sec=sec; if(typ==='zip'){ bag.type='zip'; if(inside) bag.in=inside; else delete bag.in; } else { delete bag.type; delete bag.in; (S.bags||[]).forEach(z=>{ if(z.in===bag.id&&z.sec!==sec) delete z.in; }); }
+  openSheet((isNew?'New ':'Edit ')+TN[typ], body, ()=>{
+    bag.name=$('#bg-name').value.trim()||({dry:'Dry bag',zip:'Zip bag',bear:'Bear can'})[typ]; bag.col=col; bag.sec=sec; if(typ==='bear'){ bag.type='bear'; delete bag.in; } else if(typ==='zip'){ bag.type='zip'; if(inside) bag.in=inside; else delete bag.in; } else { delete bag.type; delete bag.in; (S.bags||[]).forEach(z=>{ if(z.in===bag.id&&z.sec!==sec) delete z.in; }); }
     S.bags=S.bags||[]; if(isNew) S.bags.push(bag);
     S.items.forEach(i=>{ if(chosen.has(i.id)){ i.bag=bag.id; i.sec=sec; } else if(i.bag===bag.id){ if(bag.in) i.bag=bag.in; else delete i.bag; } });
     ui.openBags=ui.openBags||new Set(); save(); refresh(); toast(isNew?`Packed ${bag.name}`:`Saved ${bag.name}`);
@@ -4175,7 +4249,7 @@ function bagForm(bag, preset=[], type0='dry'){
   const drawIn=()=>{ const ds=bagsAll(sec).filter(b=>!isZip(b)&&b.id!==bag.id); if(!ds.some(b=>b.id===inside)) inside='';
     $('#bg-inw').innerHTML=typ==='zip'&&ds.length?`<div class="lab">Goes in</div><div class="seg2 wrap" id="bg-in"><button data-in="" class="${inside?'':'on'}">Loose in pocket</button>${ds.map(b=>`<button data-in="${b.id}" class="${inside===b.id?'on':''}">${esc(b.name)}</button>`).join('')}</div>`:''; };
   drawIn();
-  $('#bg-type').onclick=e=>{ const b=e.target.closest('[data-ty]'); if(!b) return; typ=b.dataset.ty; $('#bg-wrap').innerHTML=draw(); $('#bg-type').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); $('#sh-title').textContent=(isNew?'New ':'Edit ')+(typ==='zip'?'zip bag':'dry bag'); drawIn(); };
+  $('#bg-type').onclick=e=>{ const b=e.target.closest('[data-ty]'); if(!b) return; typ=b.dataset.ty; $('#bg-wrap').innerHTML=draw(); $('#bg-type').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); $('#sh-title').textContent=(isNew?'New ':'Edit ')+TN[typ]; drawIn(); };
   $('#bg-inw').onclick=e=>{ const b=e.target.closest('[data-in]'); if(!b) return; inside=b.dataset.in; drawIn(); $('#bg-wrap').innerHTML=draw(); };
   wireMiniPack(()=>sec, v=>{ sec=v; chosen.clear(); $('#bg-wrap').innerHTML=draw(); drawIn(); });
   if(!isNew) armBtn($('#bg-del'),()=>{ S.items.forEach(i=>{ if(i.bag===bag.id) delete i.bag; }); (S.bags||[]).forEach(z=>{ if(z.in===bag.id) delete z.in; }); S.bags=S.bags.filter(b=>b!==bag); save(); closeSheet(); refresh(); toast(`Removed ${bag.name}`); });
@@ -4193,7 +4267,7 @@ function ipScreenSquare(it){
   /* the square the item lives in: its open bag, or the opened pocket */
   const bag=(S.bags||[]).find(b=>b.id===it.bag);
   if(bag){ const top=bag.in||bag.id, g=document.querySelector(`#pk .sec.act [data-bag="${ui.bagZoom}"] > svg`)||document.querySelector(`#pk .sec.act [data-bag="${top}"] > svg`);
-    if(g){ const r=svgScreen(g), B=BAGB[ui.bagZoom]||BAGB[top], dry=B&&!isZip(B.bag), W=B?Math.max(B.lay.w,B.lay.h)*100:100, band=(dry?46:36)/W*(r.bottom-r.top);
+    if(g){ const r=svgScreen(g), B=BAGB[ui.bagZoom]||BAGB[top], bear=B&&isBear(B.bag), dry=B&&!isZip(B.bag)&&!bear, W=B?Math.max(B.lay.w,B.lay.h)*100:100, band=(bear?84:dry?46:36)/W*(r.bottom-r.top);
       return {left:r.left, top:r.top+band, right:r.right, bottom:r.bottom}; } }
   const sh=document.querySelector('#pk .sec.act .sec-shape'); const r=sh.getBoundingClientRect(); return {left:r.left, top:r.top, right:r.right, bottom:r.bottom};
 }
@@ -4243,7 +4317,7 @@ function itemPanel(id,kind){
       <button class="ip-card" data-ip="edit">${svgI('edit')}<span>Edit</span></button><button class="ip-card" data-ip="move">${svgI('box')}<span>Move</span></button>
       <button class="ip-card ip-del" data-ip="del">${svgI('trash')}<span>Remove</span></button><button class="ip-card ip-done" data-ip="done">${svgI('check')}<span>Done</span></button></div>`;
   document.body.appendChild(ov);
-  IPAN={id, ov, fly, src, fades, real, busy:true, dirty:false, box:!!box};
+  IPAN={id, ov, fly, src, fades, real, busy:true, dirty:false, box:!!box}; document.body.classList.add('ipan-on');
   /* 1) everything else fades out  2) the card lifts to the top-left  3) the option cards fade in */
   fades.forEach(({e})=>{ e.style.transition='opacity .22s'; e.style.opacity='0'; });
   setTimeout(()=>{ if(!IPAN) return; document.body.appendChild(fly);
@@ -4268,7 +4342,7 @@ function itemPanel(id,kind){
 /* the same steps backwards: option cards fade out, the card flies home, everything else fades back in */
 function quietRefresh(){ const pk=document.getElementById('pk'); document.body.classList.add('noanim'); refresh(); requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('noanim'))); }
 function ipClose(now){
-  const P=IPAN; if(!P||P.busy&&!now) return; IPAN=null;
+  const P=IPAN; if(!P||P.busy&&!now) return; IPAN=null; document.body.classList.remove('ipan-on');
   if(now){ P.ov.remove(); P.fly.remove(); quietRefresh(); return; }
   P.ov.classList.remove('on');
   setTimeout(()=>{
@@ -4311,6 +4385,37 @@ function moveHere(sec,bagId){
   $('#sh-save').textContent='Move';
   $('#mh-list').onclick=e=>{ const b=e.target.closest('[data-mh]'); if(!b) return; const id=b.dataset.mh; chosen.has(id)?chosen.delete(id):chosen.add(id); b.classList.toggle('on',chosen.has(id)); };
 }
+
+/* an open bag or container gets a card in the space under the square: its name, its colour, and delete */
+function bagBar(){
+  const st=document.getElementById('stage'); let bar=document.getElementById('bagbar');
+  const bag=ui.zoom&&ui.bagZoom&&(S.bags||[]).find(b=>b.id===ui.bagZoom);
+  if(!st||!bag){ if(bar) bar.remove(); return; }
+  if(!bar||bar.parentNode!==st){ if(bar) bar.remove(); bar=document.createElement('div'); bar.id='bagbar'; st.appendChild(bar); requestAnimationFrame(()=>bar.classList.add('on')); }
+  const kind=isBear(bag)?'Bear canister':isZip(bag)?'Zip bag':'Dry bag', n=countDeep(bag);
+  bar.innerHTML=`<div class="bb-head"><div class="bb-name"><b>${esc(bag.name||kind)}</b><small>${kind} · ${n} inside</small></div><button class="bb-del" id="bb-del">${svgI('trash')||'×'}<span>Delete</span></button></div>`
+    +`<div class="bb-sw">${SWATCHES.map(c=>`<button data-bbc="${c}" class="${c===(bag.col||(isBear(bag)?'#3f7fc1':BAG_DEF.col))?'on':''}" style="background:${c}"></button>`).join('')}</div>`;
+  /* sits under the zoom square, matching its width */
+  const svg=st.querySelector('#pk'), r=svg.getBoundingClientRect(), sr=st.getBoundingClientRect(), s=Math.min(r.width/ZV[2], r.height/ZV[3]),
+    ox=r.left+(r.width-ZV[2]*s)/2, oy=r.top+(r.height-ZV[3]*s)/2, left=ox+(ZB[0]-ZV[0])*s-sr.left, top=oy+(ZB[1]+ZB[3]-ZV[1])*s-sr.top+8;
+  bar.style.left=left+'px'; bar.style.width=(ZB[2]*s)+'px'; bar.style.top=top+'px';
+  bar.onclick=e=>{ const c=e.target.closest('[data-bbc]'); if(!c) return; bag.col=c.dataset.bbc; save(); refresh(); };
+  armBtn($('#bb-del'),()=>{
+    const up=bag.in||null;
+    S.items.forEach(i=>{ if(i.bag===bag.id){ if(up) i.bag=up; else delete i.bag; } });
+    (S.bags||[]).forEach(z=>{ if(z.in===bag.id) delete z.in; });
+    S.bags=S.bags.filter(b=>b!==bag); ui.bagZoom=up; save(); refresh(); });
+}
+/* the zoomed view frames the square right under the Back coins (not centred), leaving the room below for the bag card */
+function fitZV(){ const el=document.getElementById('pk'), w=el&&el.clientWidth, h=el&&el.clientHeight; if(!w||!h) return;
+  /* the square sits right under the coins and the bag card fits under it; on short screens the square shrinks so both fit */
+  const cardH=sc=>{ const cw=300*sc, sw=((cw-6-12-28)/8)/1.6; return 6+34+6+2*sw+4+6+6; };
+  let sc=w/320; for(let i=0;i<4;i++){ const need=66+300*sc+8+cardH(sc)+8; if(need<=h) break; sc=Math.max(.4,(h-66-16-cardH(sc))/300); }
+  const vw=w/sc, vh=h/sc; ZV.splice(0,4,180-vw/2,64-66/sc,vw,vh); }
+addEventListener('resize',()=>{ fitZV(); });
+{ const _r=render; render=function(o){ fitZV(); _r(o); try{ fitZV(); bagBar(); }catch(e){} }; }
+/* zooming out (or to another pocket) takes the card away with the bag */
+{ const _z=zoomTo; zoomTo=function(...a){ const b=document.getElementById('bagbar'); if(b){ b.classList.remove('on'); setTimeout(()=>{ if(!ui.bagZoom) b.remove(); },250); } const r=_z(...a); return r; }; }
 
 /* =========================================================
    WORN tab: a mannequin you dress. Styles belong to body parts, not to items:
@@ -4730,6 +4835,197 @@ function garment2(kind,c,look=0){
   return defs+S.join('');
 }
 
+/* =========================================================
+   Pack builder: a pack is its spec, which pockets, pouches and straps it has.
+   Inside the pack is always there. The top is nothing, a top pocket, or a hood with an outside and an inside pocket;
+   the front is nothing, a zip pouch or a stretch mesh pocket; straps on top or underneath hold a foam pad or a tent.
+   Items in a pocket the pack doesn't have show up Inside (they keep their pocket, so it comes back if you add it again).
+   ========================================================= */
+const ALL_SECS=SECS.slice();
+/* one fixed frame with room for straps above the tallest top and below the pack, so adding or taking off parts never changes the pack's size */
+BASE_VB.splice(0,4,20,2,320,440);
+{ const mk=o=>{ o.d=shape(o,o.b,0); ALL_SECS.push(o); SEC[o.id]=o; };
+  mk({id:'hood',   view:'back',  n:'Hood · outside pocket', cap:10, kind:'lidtrap', b:[70,64,220,96], pad:6, l:[180,146,0], lbl:'Hood'});
+  mk({id:'hoodin', view:'front', n:'Hood · inside pocket',  cap:6,  kind:'lidtrap', b:[70,64,220,96], pad:6, l:[180,146,0], lbl:'Inside hood'});
+  mk({id:'mesh',   view:'back',  n:'Stretch mesh pocket',   cap:8,  kind:'rr', r0:10, b:[98,272,164,102], pad:8, l:[180,330,0], lbl:'Mesh pocket', mesh:1});
+  mk({id:'shovel', view:'back',  n:'Shovel pocket',         cap:8,  kind:'rr', r0:10, b:[104,268,152,104], pad:24, l:[180,334,0], lbl:'Shovel pocket'});
+  mk({id:'sbag',   view:'back',  n:'Sleeping bag compartment', cap:6, kind:'rr', r0:10, b:[80,348,200,34], pad:4, l:[180,371,0], lbl:'Sleeping bag'});
+  mk({id:'main2',  view:'back',  n:'Main · bottom compartment', cap:20, kind:'rr', r0:3, b:[86,206,188,56], pad:6, l:[180,240,0], lbl:'Bottom'});
+  mk({id:'main3',  view:'back',  n:'Main · middle compartment', cap:16, kind:'rr', r0:3, b:[86,190,188,36], pad:6, l:[180,212,0], lbl:'Middle'});
+  mk({id:'front2', view:'back',  n:'Front · upper zip pocket',  cap:4,  kind:'rr', r0:8, b:[104,270,152,40], pad:6, l:[180,296,0], lbl:'Upper pocket'});
+  mk({id:'frontl', view:'back',  n:'Front · left zip pocket',   cap:4,  kind:'rr', r0:8, b:[100,272,76,100], pad:6, l:[138,330,0], lbl:'Left'});
+  mk({id:'frontr', view:'back',  n:'Front · right zip pocket',  cap:4,  kind:'rr', r0:8, b:[184,272,76,100], pad:6, l:[222,330,0], lbl:'Right'});
+  mk({id:'tstrap', view:'both',  n:'Top straps',            cap:4,  kind:'rr', r0:13, b:[100,36,160,28], pad:2, l:[180,26,0], lbl:'Top straps', strap:1, out:1});
+  mk({id:'bstrap', view:'both',  n:'Bottom straps',         cap:4,  kind:'rr', r0:13, b:[100,388,160,28], pad:2, l:[180,430,0], lbl:'Bottom straps', strap:1, out:1}); }
+/* the hood drapes over the top of the pack, so it is drawn after Inside */
+{ for(const id of ['main3','main2']){ const a=ALL_SECS.find(x=>x.id===id); ALL_SECS.splice(ALL_SECS.indexOf(a),1); ALL_SECS.splice(ALL_SECS.findIndex(x=>x.id==='main')+1,0,a); }
+  const i=ALL_SECS.findIndex(x=>x.id==='main'), h=ALL_SECS.filter(x=>x.id==='hood'); ALL_SECS.splice(ALL_SECS.indexOf(h[0]),1); ALL_SECS.splice(i+1,0,h[0]); }
+const OPT_PAIRS=[['sbag','Sleeping bag compartment'],['comp','Side compression straps'],['daisy','Daisy chains'],['axe','Ice axe loops'],['sidel','Bottle holder · left'],['sider','Bottle holder · right'],['shl','Shoulder pouch · left'],['shr','Shoulder pouch · right'],
+  ['hip','Hip belt pocket · left'],['hipr','Hip belt pocket · right'],['tstrap','Straps on top'],['bstrap','Straps underneath']];
+const TOP_OPTS=[['none','Drawstring'],['roll','Roll-top'],['lid','Top pocket'],['float','Floating lid'],['lidroll','Lid over roll-top'],['hood','Hood · 2 pockets']];
+const FRONT_OPTS=[['none','Nothing'],['zip','Zip pouch'],['zip2','Two zip pockets'],['zipv','Side by side zips'],['mesh','Mesh pocket'],['meshzip','Zip + mesh'],['shovel','Shovel pocket']];
+const MAIN_OPTS=[['1','One'],['2','Two'],['3','Three']];
+/* parts that are only drawn, nothing goes in them */
+const DECO_ONLY=new Set(['comp','daisy','axe']);
+/* set ups seen on real packs: top-lid trekking packs, roll-top ultralights, mountaineering packs, running-vest fastpacks */
+const PACK_PRESETS=[
+  {name:'Classic',              spec:{top:'lid',  front:'zip',   sidel:1,sider:1,shl:1,shr:1,hip:1,hipr:1}},
+  {name:'Trekking',             spec:{top:'float',front:'mesh',  sidel:1,sider:1,hip:1,hipr:1,sbag:1,comp:1,axe:1,bstrap:1}},
+  {name:'Thru-hiker',           spec:{top:'hood', front:'mesh',  sidel:1,sider:1,shl:1,shr:1,hip:1,hipr:1,bstrap:1}},
+  {name:'Ultralight roll-top',  spec:{top:'roll', front:'mesh',  sidel:1,sider:1,shl:1,shr:1,hip:1,hipr:1,comp:1}},
+  {name:'Frameless',            spec:{top:'none', front:'mesh',  sidel:1,sider:1,tstrap:1}},
+  {name:'Mountaineering',       spec:{top:'float',front:'none',  axe:1,daisy:1,comp:1,tstrap:1,hip:1}},
+  {name:'Daypack',              spec:{top:'lid',  front:'shovel',sidel:1,sider:1,daisy:1}},
+  {name:'Travel',               spec:{top:'lid',  front:'zip2',  mains:2, sidel:1,sider:1,hip:1,hipr:1,comp:1}},
+  {name:'Expedition',           spec:{top:'lidroll',front:'meshzip',mains:2, sidel:1,sider:1,shl:1,shr:1,hip:1,hipr:1,sbag:1,comp:1,axe:1,daisy:1,tstrap:1,bstrap:1}},
+  {name:'Organiser',            spec:{top:'hood', front:'zipv',  mains:3, sidel:1,sider:1,hip:1,hipr:1}},
+  {name:'Hunting',              spec:{top:'float',front:'zipv',  sidel:1,sider:1,hip:1,hipr:1,comp:1,bstrap:1}},
+  {name:'Fastpack',             spec:{top:'roll', front:'none',  sidel:1,sider:1,shl:1,shr:1}}];
+/* older specs said lid:1 / front:1 */
+function normSpec(sp){ sp={...sp}; if(!sp.top) sp.top=sp.lid?'lid':'none'; if(typeof sp.front!=='string') sp.front=sp.front?'zip':'none'; delete sp.lid; return sp; }
+function specSecs(sp){ sp=normSpec(sp); const on=new Set(['main',...OPT_PAIRS.map(x=>x[0]).filter(k=>sp[k]&&!DECO_ONLY.has(k))]);
+  if(sp.top==='lid'||sp.top==='float'||sp.top==='lidroll') on.add('lid'); const nm=+sp.mains||1; if(nm>=2) on.add('main2'); if(nm>=3) on.add('main3'); if(sp.top==='hood'){ on.add('hood'); on.add('hoodin'); } if(sp.front==='zip'||sp.front==='zip2') on.add('front'); if(sp.front==='zip2'||sp.front==='meshzip') on.add('front2'); if(sp.front==='zipv'){ on.add('frontl'); on.add('frontr'); }
+  if(sp.front==='mesh'||sp.front==='meshzip') on.add('mesh'); if(sp.front==='shovel') on.add('shovel'); return on; }
+const hasSec=id=>SECS.some(x=>x.id===id);
+const secOf=sid=>hasSec(sid)?sid:'main';
+function curPack(){ if(!S.packs||!S.packs.length){ S.packs=[{id:uid(), name:'My pack', spec:{...PACK_PRESETS[0].spec}}]; S.packId=S.packs[0].id; } return S.packs.find(p=>p.id===S.packId)||S.packs[0]; }
+/* the pack reshapes to what it has: with nothing on the front, Inside runs the full height; top straps sit just above whatever the top is */
+function applySpec(spec){
+  const on=specSecs(spec), sp=normSpec(spec), out=ALL_SECS.filter(x=>on.has(x.id)).map(x=>({...x}));
+  const set=(id,f)=>{ const x=out.find(s=>s.id===id); if(x){ f(x); x.d=shape(x,x.b,0); } };
+  /* a sleeping bag compartment takes the bottom of the pack; the front pocket and Inside end above it */
+  const low=sp.sbag?342:376;
+  if(sp.front==='none') set('main',x=>{ x.b=[74,150,212,low+8-150]; x.l=[180,(150+low)/2+6,0]; x.cap=52; });
+  if(sp.sbag){ set('front',x=>{ x.b=[108,268,144,72]; x.l=[180,312,0]; }); set('mesh',x=>{ x.b=[98,270,164,70]; x.l=[180,312,0]; }); set('shovel',x=>{ x.b=[104,268,152,72]; x.l=[180,316,0]; }); }
+  /* several pockets on the front share its space */
+  { const y0=sp.sbag?266:270, y1=sp.sbag?342:374, h=y1-y0;
+    if(sp.front==='zip2'){ set('front2',x=>{ x.b=[104,y0,152,h*.4]; x.l=[180,y0+h*.2+14,0]; }); set('front',x=>{ x.kind='rr'; x.r0=8; x.b=[104,y0+h*.4+6,152,h*.6-6]; x.l=[180,y0+h*.7+14,0]; x.n='Front · lower zip pocket'; }); }
+    if(sp.front==='meshzip'){ set('front2',x=>{ x.b=[104,y0,152,h*.34]; x.l=[180,y0+h*.17+14,0]; x.n='Front · zip pocket'; x.lbl='Zip pocket'; }); set('mesh',x=>{ x.b=[98,y0+h*.34+6,164,h*.66-6]; x.l=[180,y0+h*.67+12,0]; }); }
+    if(sp.front==='zipv'){ set('frontl',x=>{ x.b=[100,y0,76,h]; x.l=[138,y0+h/2+12,0]; }); set('frontr',x=>{ x.b=[184,y0,76,h]; x.l=[222,y0+h/2+12,0]; }); } }
+  /* the main part of the pack split into compartments, each with its own zip */
+  { const nm=+sp.mains||1; if(nm>1){ const m=out.find(x=>x.id==='main'), [mx,my,mw,mh]=m.b, gap=4, bh=(mh-gap*(nm-1))/nm, ids=nm===3?['main','main3','main2']:['main','main2'];
+      ids.forEach((id,i)=>set(id,x=>{ x.b=[mx,my+i*(bh+gap),mw,bh]; x.l=[mx+mw/2,my+i*(bh+gap)+bh/2+(i?10:4),0]; x.cap=Math.round(m.cap/nm); if(id==='main'){ x.lbl='Top'; x.n='Main · top compartment'; } })); } }
+  /* a floating lid rides higher, over an extension collar */
+  if(sp.top==='float'||sp.top==='lidroll') set('lid',x=>{ x.b=[74,46,212,80]; x.l=[180,114,0]; x.n='Floating lid'; x.lbl='Floating lid'; });
+  const top=sp.top==='hood'?64:sp.top==='float'||sp.top==='lidroll'?46:sp.top==='lid'?70:sp.top==='roll'?126:150;
+  set('tstrap',x=>{ x.b=[100,top-34,160,28]; x.l=[180,top-38,0]; });
+  /* straps underneath: the roll sits below the pack, the hip labels move up out of its way */
+  if(sp.bstrap){ set('bstrap',x=>{ x.b=[100,394,160,26]; x.l=[180,432,0]; }); set('hip',x=>{ x.l=[x.l[0],384,0]; }); set('hipr',x=>{ x.l=[x.l[0],384,0]; }); }
+
+  SECS.splice(0,SECS.length,...out); for(const x of out) SEC[x.id]=x;
+}
+function applyPackSpec(){ applySpec(curPack().spec); if(ui.zoom&&!hasSec(ui.zoom)) ui.zoom=null; }
+/* extra drawing for the parts that can come and go: the hood's zips and buckle straps, mesh elastic, strap webbing and buckles */
+function packExtraDeco(v){
+  const sp=normSpec(curDecoSpec()); let s='';
+  const web=(x,y0,y1)=>`<rect x="${x-5}" y="${y0}" width="10" height="${y1-y0}" rx="2" fill="#3a3029" stroke="#000" stroke-width="1.6"/><rect x="${x-7}" y="${(y0+y1)/2-5}" width="14" height="10" rx="2.5" fill="#c49a3a" stroke="#000" stroke-width="1.5"/>`;
+  if(sp.top==='hood'){ s+=v==='back'?`${zipper(112,248,112)}${web(112,152,176)}${web(248,152,176)}`:`${zipper(112,248,112)}<path d="M166 66C166 44 194 44 194 66" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>`; }
+  if(sp.front==='mesh'&&v==='back') s+=`<path d="M104 278H256" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M104 278H256" stroke="#6b5646" stroke-width="2" stroke-linecap="round"/>`;
+  if(sp.tstrap){ const t=SEC.tstrap.b; s+=web(124,t[1]-4,t[1]+t[3]+(sp.top==='none'?10:6))+web(236,t[1]-4,t[1]+t[3]+(sp.top==='none'?10:6)); }
+  if(sp.bstrap){ const b=SEC.bstrap.b; s+=web(124,b[1]-8,b[1]+b[3]+3)+web(236,b[1]-8,b[1]+b[3]+3); }
+  if(sp.top==='none'&&!sp.tstrap) s+=`<path d="M166 150C166 128 194 128 194 150" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>`;
+  /* drawstring top: the cinched throat of the pack */
+  if(sp.top==='none') s+=`<path d="M92 150Q180 158 268 150" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="4 3" opacity=".55"/><circle cx="180" cy="154" r="4" fill="#c49a3a" stroke="#000" stroke-width="1.5"/>`;
+  /* roll-top: the top rolled down three times, buckled to the sides */
+  if(sp.top==='roll'||sp.top==='lidroll') s+=`<rect x="84" y="126" width="192" height="28" rx="12" fill="#f6f1e6" stroke="#000" stroke-width="3"/><path d="M92 135H268M92 145H268" stroke="#000" stroke-width="1.4" opacity=".5"/>`
+    +`<path d="M84 140H74V176" fill="none" stroke="#3a3029" stroke-width="7" stroke-linejoin="round"/><path d="M276 140H286V176" fill="none" stroke="#3a3029" stroke-width="7" stroke-linejoin="round"/>`
+    +`<rect x="68" y="166" width="12" height="12" rx="2.5" fill="#c49a3a" stroke="#000" stroke-width="1.5"/><rect x="280" y="166" width="12" height="12" rx="2.5" fill="#c49a3a" stroke="#000" stroke-width="1.5"/>`;
+  /* floating lid: extension collar with a drawcord, and the lid's straps down to the pack */
+  if(sp.top==='float'){ s+=`<path d="M92 152L98 122H262L268 152Z" fill="#f6f1e6" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M100 130H260" stroke="#000" stroke-width="1.4" stroke-dasharray="4 3" opacity=".6"/><circle cx="180" cy="131" r="4" fill="#c49a3a" stroke="#000" stroke-width="1.5"/>`
+    +web(116,120,178)+web(244,120,178)+zipper(120,236,82)+(v==='front'?`<path d="M166 48C166 26 194 26 194 48" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>`:''); }
+  /* side compression straps: two tiers each side */
+  if(sp.comp){ const ys=sp.front==='none'?[196,252,310]:[196,244]; for(const y of ys) s+=`<path d="M70 ${y}H94M266 ${y}H290" stroke="#000" stroke-width="7" stroke-linecap="round"/><path d="M70 ${y}H94M266 ${y}H290" stroke="#3a3029" stroke-width="4" stroke-linecap="round"/><rect x="76" y="${y-5}" width="9" height="10" rx="2" fill="#c49a3a" stroke="#000" stroke-width="1.3"/><rect x="275" y="${y-5}" width="9" height="10" rx="2" fill="#c49a3a" stroke="#000" stroke-width="1.3"/>`; }
+  if(v==='back'){
+    /* daisy chains: webbing with bar-tacked loops up the face of the pack */
+    if(sp.daisy){ const y1=sp.front==='none'?(sp.sbag?336:368):258; for(const x of [104,256]){ s+=`<rect x="${x-3.5}" y="172" width="7" height="${y1-172}" rx="2" fill="#3a3029" stroke="#000" stroke-width="1.3"/>`; for(let y=182;y<y1-4;y+=14) s+=`<path d="M${x-4} ${y}H${x+4}" stroke="#c9b27a" stroke-width="1.6"/>`; } }
+    /* ice axe loops at the bottom, bungee tie-offs above */
+    if(sp.axe){ for(const x of [128,232]) s+=`<path d="M${x-7} 372Q${x-7} 392 ${x} 392Q${x+7} 392 ${x+7} 372" fill="none" stroke="#000" stroke-width="6"/><path d="M${x-7} 372Q${x-7} 392 ${x} 392Q${x+7} 392 ${x+7} 372" fill="none" stroke="#3a3029" stroke-width="3"/><circle cx="${x}" cy="176" r="5" fill="none" stroke="#000" stroke-width="2.4"/>`; }
+    if(sp.sbag) s+=zipper(98,262,357);
+    for(const id of ['front','front2']) if(hasSec(id)){ const b=SEC[id].b; s+=zipper(b[0]+20,b[0]+b[2]-20,b[1]+(b[3]<50?b[3]/2:16)); }
+    for(const id of ['frontl','frontr']) if(hasSec(id)){ const b=SEC[id].b, cx=b[0]+(id==='frontl'?b[2]-12:12); s+=`<g transform="rotate(90 ${cx} ${b[1]+b[3]/2})">${zipper(cx-b[3]/2+12,cx+b[3]/2-12,b[1]+b[3]/2)}</g>`; }
+    for(const id of ['main3','main2']) if(hasSec(id)){ const b=SEC[id].b; s+=zipper(b[0]+18,b[0]+b[2]-18,b[1]+(b[3]<44?b[3]/2:12)); }
+    if(sp.front==='shovel'){ const b=SEC.shovel.b; s+=`<path d="M${b[0]} ${b[1]+4}Q${b[0]} ${b[1]} ${b[0]+6} ${b[1]}H${b[0]+b[2]-6}Q${b[0]+b[2]} ${b[1]} ${b[0]+b[2]} ${b[1]+4}V${b[1]+22}Q180 ${b[1]+30} ${b[0]} ${b[1]+22}Z" fill="#e8e0cf" stroke="#000" stroke-width="2.6"/>`
+      +[b[0]+34,b[0]+b[2]-34].map(x=>`<rect x="${x-4}" y="${b[1]+14}" width="8" height="22" rx="2" fill="#3a3029" stroke="#000" stroke-width="1.3"/><rect x="${x-6}" y="${b[1]+30}" width="12" height="10" rx="2.5" fill="#c49a3a" stroke="#000" stroke-width="1.4"/>`).join(''); }
+  }
+  return s;
+}
+let DECO_SPEC=null; const curDecoSpec=()=>DECO_SPEC||curPack().spec;
+/* the pack drawn for a spec, both sides, with the parts it doesn't have as dashed outlines you can tap to add */
+function specPreview(spec){
+  const keep=SECS.slice(), keepSec={...SEC}; applySpec(spec); DECO_SPEC=spec; const sp=normSpec(spec);
+  const side=v=>{ const sv=ui.side, sz=ui.zoom, c0=contents; let s='';
+    ui.side=v; ui.zoom=null; contents=()=>[];
+    try{ s=packSVG({}); } finally{ ui.side=sv; ui.zoom=sz; contents=c0; }
+    const ghostIds=[];
+    const ghosts=ALL_SECS.filter(x=>ghostIds.includes(x.id)&&inView(x,v)).map(x=>{ let g=vsec({...x},v); if(x.id==='tstrap'){ const t=sp.top==='hood'?64:sp.top==='float'||sp.top==='lidroll'?46:sp.top==='lid'?70:sp.top==='roll'?126:150; g={...g, b:[100,t-34,160,28]}; g.d=shape(g,g.b,0); }
+      return `<g class="pb-ghost" data-pt="${x.id}"><path d="${g.d}"/><text x="${g.b[0]+g.b[2]/2}" y="${g.b[1]+g.b[3]/2}" text-anchor="middle" dominant-baseline="central">+</text></g>`; }).join('');
+    s=s.replace(/^<svg id="pk"[^>]*>/,`<svg class="mini-pack pb-pack" viewBox="${BASE_VB.join(" ")}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`)
+       .replace(/ id="(rest|secs|fg)"/g,'').replace(/ id="cl-/g,' id="pbcl-'+v+'-').replace(/url\(#cl-/g,'url(#pbcl-'+v+'-')
+       .replace(/<g class="labels">[\s\S]*?<\/g><\/g>\s*<g>/,'<g class="labels"></g></g><g>')
+       .replace(/<g class="sec ([^"]*)" data-sec="([a-z0-9_]+)">/g,(m,c,id)=>`<g class="ms" ${id==='main'?'':`data-pt="${id}"`}>`)
+       .replace(/<\/svg>$/,ghosts+'</svg>');
+    return `<div class="mp-side">${s}<span>${v==='back'?'Back':'Front'}</span></div>`; };
+  const out=`<div class="mp-pair pb-pair">${side('back')}${side('front')}</div>`;
+  SECS.splice(0,SECS.length,...keep); Object.assign(SEC,keepSec); DECO_SPEC=null; return out;
+}
+/* the Packs sheet: your packs, and the builder */
+function packsSheet(){
+  curPack();
+  const card=p=>{ const n=[...specSecs(p.spec)].length-1;
+    return `<div class="pb-row ${p.id===S.packId?'on':''}"><button class="pb-use" data-use="${p.id}"><b>${esc(p.name)}</b><small>Inside + ${n} more</small></button><button class="pb-edit" data-edit="${p.id}">${svgI('edit')}</button></div>`; };
+  const body=`<div class="lab">Your packs · tap one to use it</div>${S.packs.map(card).join('')}
+    <button class="pb-new" id="pb-new">+ Build a new pack</button>`;
+  openSheet('Packs', body, null); $('#sh-save').style.visibility='hidden';
+  $('#sh-body').onclick=e=>{ const u=e.target.closest('[data-use]'), ed=e.target.closest('[data-edit]');
+    if(u){ S.packId=u.dataset.use; save(); closeSheet(); ui.zoom=null; ui.bagZoom=null; setTimeout(()=>render({anim:true}),320); return; }
+    if(ed){ closeSheet(); setTimeout(()=>packBuilder(S.packs.find(p=>p.id===ed.dataset.edit)),320); return; } };
+  $('#pb-new').onclick=()=>{ closeSheet(); setTimeout(()=>packBuilder(null),320); };
+}
+/* short names for the builder's compact controls */
+const SHORT={sidel:'Bottle L',sider:'Bottle R',shl:'Shoulder L',shr:'Shoulder R',hip:'Hip L',hipr:'Hip R',tstrap:'Top straps',bstrap:'Under straps',sbag:'Sleeping bag',comp:'Compression',daisy:'Daisy chains',axe:'Axe loops'};
+const TOP_SHORT={none:'Drawstring',roll:'Roll-top',lid:'Top pocket',float:'Floating lid',lidroll:'Lid + roll',hood:'Hood'};
+const FRONT_SHORT={none:'Nothing',zip:'Zip pouch',zip2:'Two zips',zipv:'Side zips',mesh:'Mesh',meshzip:'Zip + mesh',shovel:'Shovel'};
+/* the builder fits one screen: name and preset, the pack, three wheels (top, main, front), then the switches */
+function packBuilder(pack){
+  const isNew=!pack; let spec=normSpec(pack?pack.spec:PACK_PRESETS[0].spec);
+  const chips=()=>['sidel','sider','shl','shr','hip','hipr','tstrap','bstrap','sbag','comp','daisy','axe'].map(id=>`<button class="pb-chip ${spec[id]?'on':''}" data-pt="${id}">${SHORT[id]}</button>`).join('');
+  const body=`<div class="pb-top"><div><div class="lab">Name</div><div class="field"><input id="pb-name" value="${esc(pack?pack.name:'')}" placeholder="Summer pack" autocomplete="off"></div></div>
+      <div><div class="lab">Start from</div><div class="cwheel pb-wh" id="pb-pre"></div></div></div>
+    <div id="pb-prev">${specPreview(spec)}</div>
+    <div class="pb-wheels"><div><div class="lab">Top</div><div class="cwheel pb-wh" id="pb-top"></div></div>
+      <div><div class="lab">Main</div><div class="cwheel pb-wh" id="pb-mn"></div></div>
+      <div><div class="lab">Front</div><div class="cwheel pb-wh" id="pb-fr"></div></div></div>
+    <div class="lab">Pockets and straps</div><div class="pb-chips" id="pb-list">${chips()}</div>
+    <div class="note" id="pb-note"></div>
+    ${!isNew&&S.packs.length>1?`<button class="pb-delx" id="pb-del">Delete this pack</button>`:''}`;
+  openSheet(isNew?'Build a pack':'Edit pack', body, ()=>{
+    const nm=$('#pb-name').value.trim()||'My pack';
+    if(isNew){ pack={id:uid(), name:nm, spec}; S.packs.push(pack); } else { pack.name=nm; pack.spec=spec; }
+    S.packId=pack.id; save(); ui.zoom=null; ui.bagZoom=null; render({anim:true});
+  });
+  $('#sh-save').textContent='Apply';
+  const wheels=()=>{
+    valWheel($('#pb-top'), TOP_OPTS.map(([k])=>[k,TOP_SHORT[k]]), spec.top, v=>{ spec.top=v; redraw(); });
+    valWheel($('#pb-mn'), MAIN_OPTS.map(([k,n])=>[k,n]), String(spec.mains||1), v=>{ spec.mains=+v; redraw(); });
+    valWheel($('#pb-fr'), FRONT_OPTS.map(([k])=>[k,FRONT_SHORT[k]]), spec.front, v=>{ spec.front=v; redraw(); }); };
+  const redraw=(all)=>{ $('#pb-prev').innerHTML=specPreview(spec); $('#pb-list').innerHTML=chips(); if(all) wheels();
+    const on=specSecs(spec), lost=ALL_SECS.filter(x=>!on.has(x.id)).map(x=>[x.n,S.items.filter(i=>i.sec===x.id&&!i.worn).length+(S.bags||[]).filter(b=>b.sec===x.id).length]).filter(x=>x[1]);
+    $('#pb-note').textContent=lost.length?`${lost.length} pocket${lost.length>1?'s':''} with things in ${lost.length>1?'are':'is'} off; those things show up Inside.`:''; };
+  valWheel($('#pb-pre'), PACK_PRESETS.map((p,i)=>[String(i),p.name]), isNew?'0':'', v=>{ const P=PACK_PRESETS[+v]; spec=normSpec(P.spec); if(!$('#pb-name').value.trim()||PACK_PRESETS.some(q=>q.name===$('#pb-name').value.trim())) $('#pb-name').value=P.name; redraw(true); });
+  $('#sh-body').onclick=e=>{ const t=e.target.closest('[data-pt]'); if(!t) return; const id=t.dataset.pt;
+    if(id==='lid'||id==='hood'||id==='hoodin') spec.top='none';
+    else if(['front','front2','frontl','frontr','mesh','shovel'].includes(id)) spec.front='none';
+    else if(id==='main2'||id==='main3') spec.mains=1;
+    else if(OPT_PAIRS.some(x=>x[0]===id)) spec[id]=spec[id]?0:1;
+    redraw(!OPT_PAIRS.some(x=>x[0]===id)); };
+  wheels(); redraw();
+  if(!isNew&&$('#pb-del')) armBtn($('#pb-del'),()=>{ S.packs=S.packs.filter(p=>p!==pack); S.packId=S.packs[0].id; save(); closeSheet(); render({anim:true}); });
+}
+
+{ const base=sample; sample=function(){ const s=base();
+  s.packs=[{id:uid(), name:'Classic', spec:{...PACK_PRESETS[0].spec}}, {id:uid(), name:'Thru-hiker', spec:{...PACK_PRESETS[1].spec}}]; s.packId=s.packs[1].id;
+  const pad=s.items.find(i=>/foam/i.test(i.name)&&!i.worn)||s.items.find(i=>/pad/i.test(i.name)&&!i.bag&&!i.worn); if(pad) delete pad.bag; if(pad) pad.sec='bstrap';
+  return s; }; }
 function mqForm(){
   let P=mqPref();
   const draw=()=>{ $('#mq-st').innerHTML=MQ_STYLES.map(([k,n])=>`<button class="mq-opt ${k===P.style?'on':''}" data-st="${k}"><svg viewBox="20 0 260 472">${mannequinSVG(k,P.col)}</svg><span>${n}</span></button>`).join('');
@@ -5002,6 +5298,7 @@ document.addEventListener('click',e=>{
     case 'mq-style': mqForm(); break;
     case 'worn-zone': wornAdd(a.dataset.zone); break;
     case 'worn-item': wornPick(id); break;
+    case 'packs':{ packsSheet(); break; }
     case 'add-item':{ const zb=ui.bagZoom&&(S.bags||[]).find(b=>b.id===ui.bagZoom); if(zb){ addHere(zb.sec,zb.id); break; } if(ui.zoom&&ui.zoom!=='hyd'){ addHere(ui.zoom,null); break; } itemForm(null, ui.zoom==='hyd'?'hyd':null); break; }
     case 'edit-item': itemForm(S.items.find(i=>i.id===id)); break;
     case 'add-food': foodForm(null); break;
@@ -5092,6 +5389,8 @@ function sample(){
     zipIn('Snacks','#8a6a3f','Food bag',['chips','pretzels','crackers','cookies']);
     zipIn('Repair','#45474d','Gear',['sewingkit','scissors','ducttape','cord']);
     const T=bags.find(b=>b.name==='Tech'); if(T){ T.type='zip'; T.name='Electronics'; }
+    /* the food goes in a bear canister: hard, blue, see-through, the Candy and Snacks zip bags inside it */
+    const FB=bags.find(b=>b.name==='Food bag'); if(FB){ FB.type='bear'; FB.name='Bear can'; FB.col='#3f7fc1'; }
   }
   const now=Date.now(), dAgo=n=>new Date(now-n*D).toISOString().slice(0,10);
   const logs=(perDay,days)=>{ const out=[]; for(let d=days;d>=0;d--){ const n=Math.max(0,Math.round(perDay+(Math.random()-.5)*perDay)); for(let k=0;k<n;k++) out.push({t:now-d*D-Math.random()*D*.5,q:1}); } return out; };
