@@ -4354,13 +4354,19 @@ function bagCard(b){
     /* zip bag: clear plastic, so what's inside shows through; a zip track across the top in the bag's colour */
     const Z=30, r=16; bot=2; iy=Z+6;
     body=`M4 ${10+r}Q4 10 ${4+r} 10H${W-4-r}Q${W-4} 10 ${W-4} ${10+r}V${H-2-r}Q${W-4} ${H-2} ${W-4-r} ${H-2}H${4+r}Q4 ${H-2} 4 ${H-2-r}Z`;
-    s+=`<defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="#e4eef2" fill-opacity="${open?.85:.6}"/>`;
+    s+=`<defs><clipPath id="${id}"><path d="${body}"/></clipPath><filter id="${id}z" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${1.6*(b.upx||gapU(b.k||0)/4)*(W/w)}"/></filter></defs><path d="${body}" fill="#e4eef2" fill-opacity="${open?.85:.6}"/>`;
     let glare=''; for(let t=-H;t<W;t+=Math.max(90,W*.55)) glare+=`M${t+20} ${H}L${t+20+H*.8} 0`;
-    over=`<g clip-path="url(#${id})" pointer-events="none"><path d="${body}" fill="#fff" opacity="${open?.06:.2}"/><path d="${glare}" stroke="#fff" stroke-opacity="${open?.18:.38}" stroke-width="${Math.max(10,W*.05)}" fill="none"/></g>`
+    /* plastic sheen only while closed; once open the contents show clean */
+    over=(open||b.mix!=null&&b.mix>.05?'':`<g clip-path="url(#${id})" pointer-events="none"><path d="${body}" fill="#fff" opacity=".2"/><path d="${glare}" stroke="#fff" stroke-opacity=".38" stroke-width="${Math.max(10,W*.05)}" fill="none"/></g>`)
       +`<path d="${body}" fill="none" stroke="#bccbd2" stroke-width="4" pointer-events="none"/>`
-      +`<rect x="4" y="6" width="${W-8}" height="${Z}" rx="9" fill="#eef4f6" stroke="#bccbd2" stroke-width="3"/>`
-      +`<rect x="14" y="13" width="${W-28}" height="5" rx="2.5" fill="${c}"/><rect x="14" y="23" width="${W-28}" height="5" rx="2.5" fill="${dk}"/>`
-      +`<rect x="8" y="9" width="16" height="${Z-6}" rx="4" fill="${dk}"/>`;
+      +`<rect x="4" y="6" width="${W-8}" height="${Z}" rx="9" fill="#eef4f6" stroke="#bccbd2" stroke-width="3"/>`;
+    /* zip: two tapes in the bag's colour with interlocking teeth between them, and a slider with a pull tab at the left end */
+    const zx0=30, zx1=W-14, ty=11, tb=24, sl=shadeC(c,-.55), sm=shadeC(c,-.3);
+    over+=`<rect x="${zx0-4}" y="${ty}" width="${zx1-zx0+4}" height="6" rx="3" fill="${c}"/><rect x="${zx0-4}" y="${tb}" width="${zx1-zx0+4}" height="6" rx="3" fill="${dk}"/>`;
+    for(let x=zx0,i=0;x<zx1-4;x+=7,i++) over+=`<rect x="${x}" y="${i%2?17.5:15}" width="5" height="9" rx="2.2" fill="${i%2?dk:c}"/>`;
+    over+=`<path d="M10 10Q10 8 12 8H28Q31 8 32 10L34 17V21L32 28Q31 30 28 30H12Q10 30 10 28Z" fill="${sl}"/>`
+      +`<rect x="14" y="13" width="13" height="12" rx="3" fill="${sm}"/>`
+      +`<rect x="15" y="28" width="11" height="16" rx="4.5" fill="${sl}"/><rect x="18" y="34" width="5" height="6" rx="2.5" fill="#eef4f6"/>`;
     if(!open){ const fs=Math.min(24,(H-iy-6)*.22,(W-40)/Math.max(3,nm.length*.5)), pw=Math.min(W-28,nm.length*fs*.55+24);
       over+=`<g transform="rotate(-2 ${W/2} ${iy+fs})"><rect x="${W/2-pw/2}" y="${iy+4}" width="${pw}" height="${fs*1.5}" rx="5" fill="#fff" opacity=".93"/><text x="${W/2}" y="${iy+4+fs*.78}" text-anchor="middle" dominant-baseline="central" style="font:700 ${fs}px ${HF};fill:#2b2620">${esc(nm)}</text></g>`; }
   }
@@ -4369,7 +4375,7 @@ function bagCard(b){
   /* bag units per screen pixel, so margins and gaps stay a fixed number of pixels at any size */
   const upx=(b.upx||gapU(b.k||0)/4)*(W/w);
   const shadowOf=(cx,cy,cw,ch,op)=>{ const sd=Math.max(2,Math.min(cw,ch)*.07), rx=Math.min(cw,ch)*.14; return `<rect x="${cx+sd*.35}" y="${cy+sd}" width="${cw}" height="${ch}" rx="${rx}" fill="#000" opacity="${op}"/>`; };
-  const cardOf=(p,cx,cy,cw,ch,live,fo,op)=>{ const T=tileIcon(p.key,p.rot,p.it.col), sw=Math.max(2.5,Math.min(cw,ch)*.055), ip=sw*1.7, rx=Math.min(cw,ch)*.14;
+  const cardOf=(p,cx,cy,cw,ch,live,fo,op)=>{ const T=tileIcon(p.key,p.rot,p.it.col), sw=3*upx, ip=sw*1.7, rx=Math.min(cw,ch)*.14;
     return `<g ${live?`data-bagitem="${p.it.id}"`:''} ${fo}>${shadowOf(cx,cy,cw,ch,op)}<svg x="${cx}" y="${cy}" width="${cw}" height="${ch}" overflow="visible"><rect x="${sw/2}" y="${sw/2}" width="${cw-sw}" height="${ch-sw}" rx="${rx}" fill="${T.c}" style="stroke:#f6f1e6;stroke-width:${sw}px"/><svg x="${ip}" y="${ip}" width="${cw-ip*2}" height="${ch-ip*2}" viewBox="${T.vb}" preserveAspectRatio="xMidYMid meet">${T.sil}</svg></svg>${qtyCoin(cx,cy,cw,ch,p.it.qty)}</g>`; };
   const fo=b.fade!=null?`style="opacity:${b.fade.toFixed(2)}"`:'';
   const inner=bagsInside(bag), loose=bagItems(bag);
@@ -4402,9 +4408,9 @@ function bagCard(b){
     /* zip bag: square, contents 8px from the plastic's edges and the zip panel, 4px apart */
     const mm=8*upx, gg=4*upx, x0=4+mm, x1=W-4-mm, y0=iy+mm, y1=H-2-mm, aw=x1-x0+gg, ah=y1-y0+gg;
     const L=sqLay(bag,aw,ah), cell=Math.min(aw/L.cu,ah/L.ru), ox=x0-gg/2+(aw-cell*L.cu)/2, oy=y0-gg/2+(ah-cell*L.ru)/2;
-    s+=`<g clip-path="url(#${id})">`;
+    s+=`<g clip-path="url(#${id})"><g ${open?'':`filter="url(#${id}z)"`}>`;
     for(const p of L.L){ const cx=ox+p.x*cell+gg/2, cy=oy+p.y*cell+gg/2, cw=p.w*cell-gg, ch=p.h*cell-gg; s+=cardOf(p,cx,cy,cw,ch,open,'',open?.32:.2); }
-    s+='</g>';
+    s+='</g></g>';
   } else if(Lb.L.length){
     /* dry bag open: contents packed to the square bag */
     const gp=12, Wo=Math.max(Lb.w,Lb.h)*100, aw=W-8-gp, ah=ih-gp;
