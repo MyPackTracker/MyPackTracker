@@ -4354,19 +4354,14 @@ function bagCard(b){
     /* zip bag: clear plastic, so what's inside shows through; a zip track across the top in the bag's colour */
     const Z=30, r=16; bot=2; iy=Z+6;
     body=`M4 ${10+r}Q4 10 ${4+r} 10H${W-4-r}Q${W-4} 10 ${W-4} ${10+r}V${H-2-r}Q${W-4} ${H-2} ${W-4-r} ${H-2}H${4+r}Q4 ${H-2} 4 ${H-2-r}Z`;
-    s+=`<defs><clipPath id="${id}"><path d="${body}"/></clipPath><filter id="${id}z" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${1.6*(b.upx||gapU(b.k||0)/4)*(W/w)}"/></filter></defs><path d="${body}" fill="#e4eef2" fill-opacity="${open?.85:.6}"/>`;
+    s+=`<defs><clipPath id="${id}"><path d="${body}"/></clipPath><filter id="${id}z" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${(.15*(1-(b.mix!=null?b.mix:(open?1:0)))*(b.upx||gapU(b.k||0)/4)*(W/w)).toFixed(3)}"/></filter></defs><path d="${body}" fill="#e4eef2" fill-opacity="${open?.85:.6}"/>`;
     let glare=''; for(let t=-H;t<W;t+=Math.max(90,W*.55)) glare+=`M${t+20} ${H}L${t+20+H*.8} 0`;
     /* plastic sheen only while closed; once open the contents show clean */
-    over=(open||b.mix!=null&&b.mix>.05?'':`<g clip-path="url(#${id})" pointer-events="none"><path d="${body}" fill="#fff" opacity=".2"/><path d="${glare}" stroke="#fff" stroke-opacity=".38" stroke-width="${Math.max(10,W*.05)}" fill="none"/></g>`)
+    const zt=b.mix!=null?b.mix:(open?1:0), sheen=Math.max(0,1-zt*1.6);
+    over=(sheen<=0?'':`<g clip-path="url(#${id})" pointer-events="none" opacity="${sheen.toFixed(3)}"><path d="${body}" fill="#fff" opacity=".2"/><path d="${glare}" stroke="#fff" stroke-opacity=".38" stroke-width="${Math.max(10,W*.05)}" fill="none"/></g>`)
       +`<path d="${body}" fill="none" stroke="#bccbd2" stroke-width="4" pointer-events="none"/>`
       +`<rect x="4" y="6" width="${W-8}" height="${Z}" rx="9" fill="#eef4f6" stroke="#bccbd2" stroke-width="3"/>`;
-    /* zip: two tapes in the bag's colour with interlocking teeth between them, and a slider with a pull tab at the left end */
-    const zx0=30, zx1=W-14, ty=11, tb=24, sl=shadeC(c,-.55), sm=shadeC(c,-.3);
-    over+=`<rect x="${zx0-4}" y="${ty}" width="${zx1-zx0+4}" height="6" rx="3" fill="${c}"/><rect x="${zx0-4}" y="${tb}" width="${zx1-zx0+4}" height="6" rx="3" fill="${dk}"/>`;
-    for(let x=zx0,i=0;x<zx1-4;x+=7,i++) over+=`<rect x="${x}" y="${i%2?17.5:15}" width="5" height="9" rx="2.2" fill="${i%2?dk:c}"/>`;
-    over+=`<path d="M10 10Q10 8 12 8H28Q31 8 32 10L34 17V21L32 28Q31 30 28 30H12Q10 30 10 28Z" fill="${sl}"/>`
-      +`<rect x="14" y="13" width="13" height="12" rx="3" fill="${sm}"/>`
-      +`<rect x="15" y="28" width="11" height="16" rx="4.5" fill="${sl}"/><rect x="18" y="34" width="5" height="6" rx="2.5" fill="#eef4f6"/>`;
+    over+=zipPanel(typeof ZIP_STYLE!=='undefined'?ZIP_STYLE:3, W, c, dk, zt);
     if(!open){ const fs=Math.min(24,(H-iy-6)*.22,(W-40)/Math.max(3,nm.length*.5)), pw=Math.min(W-28,nm.length*fs*.55+24);
       over+=`<g transform="rotate(-2 ${W/2} ${iy+fs})"><rect x="${W/2-pw/2}" y="${iy+4}" width="${pw}" height="${fs*1.5}" rx="5" fill="#fff" opacity=".93"/><text x="${W/2}" y="${iy+4+fs*.78}" text-anchor="middle" dominant-baseline="central" style="font:700 ${fs}px ${HF};fill:#2b2620">${esc(nm)}</text></g>`; }
   }
@@ -4375,7 +4370,7 @@ function bagCard(b){
   /* bag units per screen pixel, so margins and gaps stay a fixed number of pixels at any size */
   const upx=(b.upx||gapU(b.k||0)/4)*(W/w);
   const shadowOf=(cx,cy,cw,ch,op)=>{ const sd=Math.max(2,Math.min(cw,ch)*.07), rx=Math.min(cw,ch)*.14; return `<rect x="${cx+sd*.35}" y="${cy+sd}" width="${cw}" height="${ch}" rx="${rx}" fill="#000" opacity="${op}"/>`; };
-  const cardOf=(p,cx,cy,cw,ch,live,fo,op)=>{ const T=tileIcon(p.key,p.rot,p.it.col), sw=3*upx, ip=sw*1.7, rx=Math.min(cw,ch)*.14;
+  const cardOf=(p,cx,cy,cw,ch,live,fo,op)=>{ const T=tileIcon(p.key,p.rot,p.it.col), sw=3*upx, ip=sw*1.1, rx=Math.min(cw,ch)*.14;
     return `<g ${live?`data-bagitem="${p.it.id}"`:''} ${fo}>${shadowOf(cx,cy,cw,ch,op)}<svg x="${cx}" y="${cy}" width="${cw}" height="${ch}" overflow="visible"><rect x="${sw/2}" y="${sw/2}" width="${cw-sw}" height="${ch-sw}" rx="${rx}" fill="${T.c}" style="stroke:#f6f1e6;stroke-width:${sw}px"/><svg x="${ip}" y="${ip}" width="${cw-ip*2}" height="${ch-ip*2}" viewBox="${T.vb}" preserveAspectRatio="xMidYMid meet">${T.sil}</svg></svg>${qtyCoin(cx,cy,cw,ch,p.it.qty)}</g>`; };
   const fo=b.fade!=null?`style="opacity:${b.fade.toFixed(2)}"`:'';
   const inner=bagsInside(bag), loose=bagItems(bag);
@@ -4408,7 +4403,7 @@ function bagCard(b){
     /* zip bag: square, contents 8px from the plastic's edges and the zip panel, 4px apart */
     const mm=8*upx, gg=4*upx, x0=4+mm, x1=W-4-mm, y0=iy+mm, y1=H-2-mm, aw=x1-x0+gg, ah=y1-y0+gg;
     const L=sqLay(bag,aw,ah), cell=Math.min(aw/L.cu,ah/L.ru), ox=x0-gg/2+(aw-cell*L.cu)/2, oy=y0-gg/2+(ah-cell*L.ru)/2;
-    s+=`<g clip-path="url(#${id})"><g ${open?'':`filter="url(#${id}z)"`}>`;
+    s+=`<g clip-path="url(#${id})"><g ${open&&b.mix==null?'':`filter="url(#${id}z)"`}>`;
     for(const p of L.L){ const cx=ox+p.x*cell+gg/2, cy=oy+p.y*cell+gg/2, cw=p.w*cell-gg, ch=p.h*cell-gg; s+=cardOf(p,cx,cy,cw,ch,open,'',open?.32:.2); }
     s+='</g></g>';
   } else if(Lb.L.length){
@@ -4545,6 +4540,47 @@ function bagForm(bag, preset=[], type0='dry'){
 { const base=sample; sample=function(){ const s=base(); s.bags=s.bags||[]; const mk=(name,col,sec,test)=>{ const had=s.bags.find(x=>x.name===name&&x.sec===sec), b=had||{id:uid(),name,col,sec}; const its=s.items.filter(i=>i.sec===sec&&!i.worn&&!i.bag&&test(i)); if(its.length){ if(!had) s.bags.push(b); its.forEach(i=>i.bag=b.id); } };
   mk('Kitchen','#9a4f22','main',i=>/stove|pot|fuel|lighter|spork|mug/i.test(i.name));
   mk('Clothes','#2f5f7a','main',i=>i.cat==='clothing'); return s; }; }
+
+/* the zip across the top of a zip bag (panel is y 6..36, bag width W). Style 0 is the one in use; the rest are options. */
+function zipPanel(v,W,c,dk,t=0){  /* t: 0 = slider shut at the right end, 1 = slid open to the left end */
+  const sl=shadeC(c,-.55), sm=shadeC(c,-.3), lt=shadeC(c,.45), P='#eef4f6', x0=26, x1=W-14; let o='';
+  const tapes=(a=c,b=dk,y1=11,y2=24,h=6)=>`<rect x="${x0}" y="${y1}" width="${x1-x0}" height="${h}" rx="${h/2}" fill="${a}"/><rect x="${x0}" y="${y2}" width="${x1-x0}" height="${h}" rx="${h/2}" fill="${b}"/>`;
+  const teeth=(step=7,w=5,h=9,a=c,b=dk,y=15,dy=2.5)=>{ let t=''; for(let x=x0+4,i=0;x<x1-4;x+=step,i++) t+=`<rect x="${x}" y="${i%2?y+dy:y}" width="${w}" height="${h}" rx="${Math.min(w,h)/2.2}" fill="${i%2?b:a}"/>`; return t; };
+  const tab=(x,y,w=11,h=16)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w*.42}" fill="${sl}"/><rect x="${x+w/2-2.5}" y="${y+h*.38}" width="5" height="${h*.38}" rx="2.5" fill="${P}"/>`;
+  if(v===0){ o+=tapes()+teeth()
+      +`<path d="M10 10Q10 8 12 8H28Q31 8 32 10L34 17V21L32 28Q31 30 28 30H12Q10 30 10 28Z" fill="${sl}"/><rect x="14" y="13" width="13" height="12" rx="3" fill="${sm}"/>`+tab(15,28); }
+  else if(v===1){ /* press seal: two raised ridges, grip bumps to pinch at the left end */
+    o+=`<rect x="12" y="12" width="${W-24}" height="7" rx="3.5" fill="${c}"/><rect x="12" y="23" width="${W-24}" height="7" rx="3.5" fill="${dk}"/><rect x="12" y="14" width="${W-24}" height="2" rx="1" fill="${lt}" opacity=".6"/>`;
+    for(let k=0;k<4;k++) o+=`<rect x="${14+k*6}" y="10" width="3.5" height="22" rx="1.75" fill="${sl}"/>`; }
+  else if(v===2){ /* colour seal: two tapes that read as a third colour where they meet */
+    o+=`<rect x="12" y="12" width="${W-24}" height="10" rx="5" fill="${c}"/><rect x="12" y="20" width="${W-24}" height="10" rx="5" fill="#d8b23a"/><rect x="12" y="18" width="${W-24}" height="6" rx="3" fill="${shadeC(c,-.15)}"/>`; }
+  else if(v===3){ /* slider bag: a smooth track with a plastic saddle slider; where the slider has passed, the track is pulled apart */
+    const sw=40, xs=(W-10-sw)-(W-10-sw-10)*t, split=xs+sw/2;   /* shut: tight to the right end; open: tight to the left end */   /* slider left edge; the track is open from here to the right end */
+    o+=`<rect x="12" y="13" width="${Math.max(0,split-12)}" height="14" rx="7" fill="${c}"/><rect x="12" y="19" width="${Math.max(0,split-12)}" height="2.5" rx="1.25" fill="${dk}"/>`;
+    if(split<W-12){ const ow=W-12-split; o+=`<rect x="${split}" y="10" width="${ow}" height="8" rx="4" fill="${c}"/><rect x="${split}" y="23" width="${ow}" height="8" rx="4" fill="${dk}"/>`; }
+    o+=`<path d="M${xs+4} 8H${xs+sw-4}Q${xs+sw} 8 ${xs+sw} 12V28Q${xs+sw} 32 ${xs+sw-4} 32H${xs+4}Q${xs} 32 ${xs} 28V12Q${xs} 8 ${xs+4} 8Z" fill="${sl}"/>`;
+    for(let k=0;k<4;k++) o+=`<rect x="${xs+8+k*7}" y="12" width="3" height="16" rx="1.5" fill="${sm}"/>`; }
+  else if(v===4){ /* coil zip: a continuous coil between two tapes, metal slider and tab */
+    o+=tapes(c,c,10,25,5); let w='M'+(x0+4)+' 20'; for(let x=x0+4;x<x1-6;x+=6) w+=`Q${x+1.5} 13 ${x+3} 20Q${x+4.5} 27 ${x+6} 20`;
+    o+=`<path d="${w}" fill="none" stroke="${dk}" stroke-width="3" stroke-linecap="round"/>`
+      +`<path d="M10 10Q10 8 12 8H27Q30 8 31 10L33 17V21L31 28Q30 30 27 30H12Q10 30 10 28Z" fill="#9aa3a8"/><rect x="14" y="14" width="11" height="10" rx="3" fill="#c3cacd"/><rect x="15" y="28" width="11" height="16" rx="4.5" fill="#9aa3a8"/><rect x="18" y="34" width="5" height="6" rx="2.5" fill="${P}"/>`; }
+  else if(v===5){ /* chunky moulded teeth, long pull */
+    o+=tapes(c,dk,9,27,5)+teeth(10,8,12,c,dk,13,2);
+    o+=`<path d="M8 9Q8 7 10 7H30Q33 7 34 9L37 17V22L34 30Q33 32 30 32H10Q8 32 8 30Z" fill="${sl}"/><rect x="13" y="12" width="16" height="15" rx="4" fill="${sm}"/>`+tab(14,30,13,20); }
+  else if(v===6){ /* waterproof: a rubbery strip with one thin seam and a small slider */
+    o+=`<rect x="10" y="12" width="${W-20}" height="16" rx="8" fill="${dk}"/><rect x="10" y="14" width="${W-20}" height="3" rx="1.5" fill="${lt}" opacity=".35"/><rect x="12" y="19.5" width="${W-24}" height="1.6" rx=".8" fill="${sl}"/>`
+      +`<rect x="14" y="10" width="22" height="20" rx="7" fill="${sl}"/><rect x="19" y="15" width="12" height="10" rx="4" fill="${c}"/>`+tab(20,28,10,14); }
+  else if(v===7){ /* two sliders meeting in the middle */
+    o+=tapes()+teeth();
+    const sld=(x,f)=>`<path d="M${x-12} 10Q${x-12} 8 ${x-10} 8H${x+6}Q${x+9} 8 ${x+10} 10L${x+12} 17V21L${x+10} 28Q${x+9} 30 ${x+6} 30H${x-10}Q${x-12} 30 ${x-12} 28Z" fill="${sl}" ${f?`transform="translate(${2*x} 0) scale(-1 1)"`:''}/>`+tab(x-6,28);
+    o+=sld(W/2-14,0)+sld(W/2+14,1); }
+  else if(v===8){ /* press seal with a big ring pull tab to tear open */
+    o+=`<rect x="12" y="12" width="${W-24}" height="7" rx="3.5" fill="${c}"/><rect x="12" y="23" width="${W-24}" height="7" rx="3.5" fill="${dk}"/>`
+      +`<circle cx="22" cy="21" r="12" fill="${sl}"/><circle cx="22" cy="21" r="6" fill="${P}"/>`; }
+  else if(v===9){ /* minimal: one bold seal line with a small grip notch */
+    o+=`<rect x="12" y="16" width="${W-24}" height="9" rx="4.5" fill="${c}"/><rect x="${W/2-14}" y="10" width="28" height="21" rx="7" fill="${dk}"/><rect x="${W/2-8}" y="17" width="16" height="7" rx="3.5" fill="${lt}"/>`; }
+  return o;
+}
 
 /* ===== tap an item: it lifts into a big icon card in the top-left quarter of its pocket or bag,
    the rest of the square fills with action cards (colour, count, edit, move, remove, done) ===== */

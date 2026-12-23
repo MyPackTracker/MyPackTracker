@@ -2,7 +2,7 @@
 // Bump VERSION whenever you upload a new index.html so phones pick up the update.
 // Only caches named "my-pack-tracker-..." are ever cleared, so other apps on the same site are left alone.
 const PREFIX = 'my-pack-tracker-';
-const VERSION = PREFIX + 'v4';
+const VERSION = PREFIX + 'v5';
 const FILES = ['./', './index.html', './app.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
