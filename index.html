@@ -436,6 +436,7 @@
   @media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms !important; transition-duration:.01ms !important;} }
   .stage .zoom-out.coinbtn{width:92px; height:54px; right:4px; top:4px; border:0; background:none; padding:0;}
   .stage .zoom-out.coinbtn svg.coins{width:100%; height:100%; stroke:none; fill:none; filter:drop-shadow(0 2px 0 rgba(0,0,0,.18));}
+  .stage .zoom-out.coinbtn.home{right:auto; left:4px;}
   #mq .wz-g{animation:none !important;}
   #mh-list{display:grid; gap:6px;} #mh-list .bp{width:100%;} #mh-list .bp .tx{display:flex; flex-direction:column; min-width:0;} #mh-list .bp .tx b{font:700 .62rem Arial; letter-spacing:.8px; text-transform:uppercase;} #mh-list .bp .tx small{font-size:.68rem; color:var(--muted);} #mh-list .bp.on .tx small{color:#ddd;}
   #ipan{position:fixed; z-index:40; pointer-events:none;}
@@ -723,6 +724,17 @@ const COINS=(()=>{ const E='#8a6a1f', T='#e3b44c', F='#c4932f', L='#f3d98c';
     +`<path d="M51.5 15.5A15 15 0 0 1 62 9" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`
     +`<path d="M72 23.5H57.5M63.5 17.2L57.2 23.5L63.5 29.8" fill="none" stroke="${E}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(.8 1)"/>`
     +`<path d="M72 23.5H57.5M63.5 17.2L57.2 23.5L63.5 29.8" fill="none" stroke="${L}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; })();
+/* home button: the same pile mirrored on the left, the big coin stamped with a little house */
+const HOME_COINS=(()=>{ const E='#8a6a1f', T='#e3b44c', F='#c4932f', L='#f3d98c';
+  const coin=(x,y,r)=>`<circle cx="${x+1}" cy="${y+1}" r="${r}" fill="${E}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${T}"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="${F}"/>`;
+  const house='M35.5 15.2L43.8 22.2V30.8Q43.8 31.6 43 31.6H38.2V26.4H32.8V31.6H28Q27.2 31.6 27.2 30.8V22.2Z';
+  return `<svg class="coins" viewBox="0 0 100 48" preserveAspectRatio="xMidYMid meet">`
+    +coin(72,11,7.5)+coin(88,22,6.5)+coin(66,34,10)+coin(86,39,6)+coin(58,16,5.5)
+    +`<circle cx="11" cy="41" r="5" fill="${E}"/><circle cx="10" cy="40" r="5" fill="${T}"/><circle cx="10" cy="40" r="3.2" fill="${F}"/>`
+    +`<circle cx="37" cy="25" r="19" fill="${E}"/><circle cx="35.5" cy="23.5" r="19" fill="${T}"/><circle cx="35.5" cy="23.5" r="14.5" fill="${F}"/>`
+    +`<path d="M22.5 15.5A15 15 0 0 1 33 9" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`
+    +`<path d="${house}" fill="${E}" stroke="${E}" stroke-width="1.6" stroke-linejoin="round" transform="translate(.8 1)"/>`
+    +`<path d="${house}" fill="${L}" stroke="${L}" stroke-width="1.6" stroke-linejoin="round"/></svg>`; })();
 function strip(cells,back){
   return `<div class="strip">${back?`<div class="back-cell" data-act="unzoom">${svgI('back')}Back</div>`:''}${cells.map(([k,v,id])=>`<div><small>${k}</small><b ${id?`id="${id}"`:''}>${v}</b></div>`).join('')}</div>`;
 }
@@ -3850,7 +3862,7 @@ function viewPack(opts){
   const empty=!S.items.length && !S.foods.length;
   return `<div class="card stage full ${ui.zoom?'zoomed':''} ${ui.zoom==='hyd'?'zhyd':''}" id="stage">
     ${packSVG({dropAll:opts.anim||ui.firstPack})}
-    <button class="zoom-out coinbtn" data-act="unzoom" aria-label="Back">${COINS}</button>
+    <button class="zoom-out coinbtn" data-act="unzoom" aria-label="Back">${COINS}</button><button class="zoom-out coinbtn home" data-act="home" aria-label="Close pack">${HOME_COINS}</button>
     <button class="packs-btn" data-act="packs">${esc(curPack().name)} ▾</button><div class="seg side-seg"><button data-act="side" data-side="back" class="${ui.side==='back'?'on':''}">Back</button><button data-act="side" data-side="front" class="${ui.side==='front'?'on':''}">Front</button></div>
     <div class="seg wbar"><button data-act="drink" data-ml="250">Sip</button><button data-act="drink" data-ml="500">Gulp</button><button data-act="fill">Fill</button><button data-act="empty" class="danger">Dump</button></div>
     ${empty?`<div class="stage-empty"><button class="add-btn" data-act="sample"><i>+</i>Load a sample pack</button></div>`:`<div class="hint">Tap a pocket to zoom in</div>`}
@@ -5955,7 +5967,12 @@ document.addEventListener('click',e=>{
   const act=a.dataset.act, id=a.dataset.id;
   switch(act){
     case 'zoom': zoomTo(a.dataset.sec); break;
-    case 'unzoom': zoomTo(null); break;
+    case 'unzoom':{ /* back steps out one level at a time: inner bag, then bag, then the pocket */
+      const zb=ui.bagZoom&&(S.bags||[]).find(b=>b.id===ui.bagZoom);
+      if(zb){ const only=!zb.in&&!contents(ui.zoom).filter(i=>!i.bag).length&&bagsIn(ui.zoom).length===1;
+        if(!only){ toggleBag(zb.id); break; } }
+      zoomTo(null); break; }
+    case 'home': zoomTo(null); break;
     case 'hop':{ if(!ui.zoom) break; const L=SECS.filter(x=>inView(x)), i=L.findIndex(x=>x.id===ui.zoom); zoomTo(L[(i+ +a.dataset.dir+L.length)%L.length].id); break; }
     case 'side': flipTo(a.dataset.side); break;
     case 'add-bag': bagForm(null,[]); break;
