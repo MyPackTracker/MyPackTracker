@@ -358,6 +358,15 @@
   .ip-ic svg.it-svg{display:block; width:100%; height:100%;}
   .ip-ic.on::after{content:''; position:absolute; inset:0; border:3px solid #8a8378; border-radius:16%; pointer-events:none;}
 
+  .ip-grp .ip-n{position:absolute; right:3px; bottom:3px; width:20px; height:20px; pointer-events:none; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45));}
+  .ip-grp .ip-n svg{display:block; width:100%; height:100%;}
+  .ip-grp::before{content:''; position:absolute; inset:-3px -3px 3px 3px; border-radius:16%; background:rgba(0,0,0,.28); z-index:-1;}
+  .ip-var{position:fixed; left:0; right:0; bottom:0; z-index:46; background:var(--bg); border-top:3px solid #000; padding:4px 4px calc(4px + env(safe-area-inset-bottom)); transform:translateY(110%); transition:transform .28s var(--ease); box-shadow:0 -6px 18px rgba(0,0,0,.25);}
+  .ip-var.open{transform:none;}
+  .ip-var-row{display:flex; gap:4px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+  .ip-var-row::-webkit-scrollbar{display:none;}
+  .ip-var-row .ip-ic{flex:0 0 var(--ipw,72px); width:var(--ipw,72px); height:var(--ipw,72px); aspect-ratio:1; scroll-snap-align:start; animation:none;}
+
   .so-head{position:sticky; top:0; z-index:1; display:flex; padding-top:env(safe-area-inset-top); background:var(--bg); border-bottom:3px solid #000;}
   .so-head button{flex:0 0 25%; height:42px; margin:0; border:0; border-radius:0; background:var(--ink); color:#fff; font:600 .85rem Arial,sans-serif; letter-spacing:.6px; text-transform:uppercase;}
   .so-head button:active{filter:brightness(1.3);}
@@ -4243,6 +4252,45 @@ const ICON_TABS=[
 { for(const [k,,tab] of TILES.NEW_ICONS){ let t=ICON_TABS.find(x=>x[0]===tab); if(!t){ t=[tab,[]]; ICON_TABS.push(t); } if(!t[1].includes(k)) t[1].push(k); } } { const ORDER={Clothing:'shirt flannel hawaiianshirt thermaltop fleece vest puffy rainjacket poncho pants leggings rainpants rainkilt shorts hawaiianshorts shortshorts skirt boxers briefs panties bra sportsbra bikini socks woolsocks toesocks shoes trailrunners boots rubberboots sandals flipflops clogs beanie bbcap visor sunhat buckethat strawhat headkerchief skimask sweatband scarf gaiter gloves fingerless mittens rainmitts clothes',Sleep:'tent bivy tarp hammock stakes sleepingbag quilt pad foam pillow airpillow',Kitchen:'stove canister lighter pot coldsoak coffee fork spork spoon butterknife bearcan',Food:'ramen pouch potatoes rice oatmeal canned tuna tortilla peanutbutter oliveoil jerky salami cheese bar proteinbar granola chocbar nougatbar waferbar pbcups trailmix nuts driedfruit fruit chips chipsbag pretzels crackers crackerbox cookies snacks sweets gummies skittles mms poptart teabags packet hamburger fries hotdog pizza taco burrito drumstick',Water:'bottle nalgene sodabottle sodacan bladder filter strawfilter drinkmix drinksticks',Tech:'phone gps watch radio camera gadget headlamp powerbank charger cables solar1 solar2 solar3 earbuds headphones',Gear:'knife multitool scissors map compass guidebook book notebook pole trekkingpoles crampons carabiner cord ducttape sewingkit trowel matches flint flashlight whistle bugspray bearspray sunglasses keys wallet',Hygiene:'toothbrush toothpaste floss comb hairbrush soap sanitizer wetwipes tube lipbalm petjelly razor shavecream tweezers nailclippers contacts tampons pads tp kit meds',Fun:'handheld controller cards binoculars ukulele guitar harmonica trumpet'};
   ICON_TABS.forEach(t=>{ const o=(ORDER[t[0]]||'').split(' '); if(o.length>1) t[1].sort((a,b)=>((o.indexOf(a)+1)||999)-((o.indexOf(b)+1)||999)); }); } { const used=new Set(ICON_TABS.flatMap(t=>t[1])); ICON_TABS[0][1]=Object.keys(TILES.KD).filter(k=>!used.has(k)); }
 const ICON_NAMES=Object.fromEntries(Object.entries(TILES.KD).map(([k,v])=>[k,v.n]));
+
+/* look-alike icons share one spot in the grid; tapping it opens a strip of the variations */
+const ICON_GROUPS=[
+  ['Shirts',['shirt','flannel','hawaiianshirt','thermaltop']],
+  ['Jackets',['fleece','vest','puffy','rainjacket','poncho']],
+  ['Pants',['pants','leggings','rainpants','rainkilt','skirt']],
+  ['Shorts',['shorts','hawaiianshorts','shortshorts']],
+  ['Underwear',['boxers','briefs','panties','bra','sportsbra','bikini']],
+  ['Socks',['socks','woolsocks','toesocks']],
+  ['Shoes',['shoes','trailrunners','boots','rubberboots','sandals','flipflops','clogs']],
+  ['Hats',['beanie','bbcap','visor','sunhat','buckethat','strawhat','headkerchief','skimask','sweatband']],
+  ['Gloves',['gloves','fingerless','mittens','rainmitts']],
+  ['Neckwear',['scarf','gaiter']],
+  ['Shelters',['tent','bivy','tarp','hammock']],
+  ['Sleeping bags',['sleepingbag','quilt']],
+  ['Pads',['pad','foam']],
+  ['Pillows',['pillow','airpillow']],
+  ['Utensils',['fork','spork','spoon','butterknife','flatware','longware','metalware']],
+  ['Bars',['bar','proteinbar','granola','chocbar','nougatbar','waferbar']],
+  ['Candy',['sweets','gummies','skittles','mms','pbcups','cookies']],
+  ['Salty snacks',['chips','chipsbag','pretzels','crackers','crackerbox']],
+  ['Meals',['hamburger','hotdog','pizza','taco','burrito','drumstick','fries']],
+  ['Bottles',['bottle','nalgene','sodabottle','sodacan']],
+  ['Drink mix',['drinkmix','drinksticks']],
+  ['Filters',['filter','strawfilter']],
+  ['Solar',['solar1','solar2','solar3']],
+  ['Audio',['earbuds','headphones']],
+  ['Blades',['knife','multitool','scissors']],
+  ['Hair',['comb','hairbrush']]
+].map(([n,ks])=>[n,ks.filter(k=>TILES.KD[k])]).filter(g=>g[1].length>1);
+const GROUP_OF={}; ICON_GROUPS.forEach((g,i)=>g[1].forEach(k=>GROUP_OF[k]=i));
+/* the grid for a tab: one entry per group (the members found in that tab), loose icons as they are */
+function tabEntries(list){ const out=[], seen=new Set();
+  for(const k of list){ const gi=GROUP_OF[k];
+    if(gi===undefined){ out.push({key:k}); continue; }
+    if(seen.has(gi)) continue; seen.add(gi);
+    const mem=ICON_GROUPS[gi][1].filter(m=>list.includes(m));
+    out.push(mem.length>1?{g:gi,mem}:{key:k}); }
+  return out; }
 const SWATCHES=['#66304c','#8c2f39','#a83232','#9a4f22','#c4932f','#8a6a3f','#5a3d2b','#4f5b2e','#6f7f4a','#2b5a50','#3f6f8a','#2f5f7a','#303d66','#45474d','#8a8378','#2b2620'];
 /* any icon on a square card: tile fills the square, the shape sits inside at its own proportions */
 function iconSq(key,col){ const T=tileIcon(key,0,col);
@@ -4258,16 +4306,32 @@ function openIconPicker(cur,onDone){
     <div class="ip-body">
       <div class="ip-sw">${SWATCHES.map(c=>`<button class="sw ${col===c?'on':''}" data-col="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
       <div class="ip-tabs">${ICON_TABS.map((t,i)=>`<button class="${i===tab?'on':''}" data-tab="${i}">${t[0]}</button>`).join('')}</div>
-      <div class="ip-grid">${ICON_TABS[tab][1].map(k=>`<button class="ip-ic ${k===key?'on':''}" data-key="${k}" title="${esc(ICON_NAMES[k]||k)}" aria-label="${esc(ICON_NAMES[k]||k)}">${iconSq(k,col)}</button>`).join('')}</div>
-    </div>`;
+      <div class="ip-grid">${tabEntries(ICON_TABS[tab][1]).map(e=>{ if(e.key) return `<button class="ip-ic ${e.key===key?'on':''}" data-key="${e.key}" title="${esc(ICON_NAMES[e.key]||e.key)}" aria-label="${esc(ICON_NAMES[e.key]||e.key)}">${iconSq(e.key,col)}</button>`;
+        const show=e.mem.includes(key)?key:e.mem[0], nm=ICON_GROUPS[e.g][0];
+        return `<button class="ip-ic ip-grp ${e.mem.includes(key)?'on':''}" data-grp="${e.g}" data-show="${show}" title="${esc(nm)}" aria-label="${esc(nm)}, ${e.mem.length} kinds">${iconSq(show,col)}<span class="ip-n"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.2" fill="#9a6b12"/><circle cx="10" cy="10" r="8" fill="#e2b33c"/><circle cx="10" cy="10" r="6.2" fill="none" stroke="#b9861d" stroke-width="1"/><path d="M10 6.9V13.1M6.9 10H13.1" stroke="#fff1c2" stroke-width="2.6" stroke-linecap="round" transform="translate(-.4 -.4)"/><path d="M10 6.9V13.1M6.9 10H13.1" stroke="#9a6b12" stroke-width="2.6" stroke-linecap="round" transform="translate(.4 .4)"/><path d="M10 6.9V13.1M6.9 10H13.1" stroke="#e2b33c" stroke-width="2.6" stroke-linecap="round"/></svg></span></button>`; }).join('')}</div>
+    </div>
+    <div class="ip-var" id="ip-var" aria-hidden="true"><div class="ip-var-row" id="ip-var-row"></div></div>`;
     el.querySelector('#ip-back').onclick=close; el.querySelector('#ip-done').onclick=()=>{ onDone({key,col}); close(); };
     /* picking an icon or a colour only touches what changed, so nothing blinks */
     el.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{ col=b.dataset.col;
       el.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));
-      el.querySelectorAll('.ip-ic').forEach(x=>x.innerHTML=iconSq(x.dataset.key,col)); });
+      el.querySelectorAll('.ip-ic').forEach(x=>{ const k=x.dataset.key||x.dataset.show; const n=x.querySelector('.ip-n'); x.innerHTML=iconSq(k,col)+(n?n.outerHTML:''); }); });
     el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ tab=+b.dataset.tab; draw(); });
-    el.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{ key=b.dataset.key;
-      el.querySelectorAll('.ip-ic').forEach(x=>x.classList.toggle('on',x===b)); });
+    const pick=k=>{ key=k; el.querySelectorAll('.ip-grid .ip-ic').forEach(x=>{ const m=x.dataset.grp!==undefined?ICON_GROUPS[+x.dataset.grp][1]:[x.dataset.key]; const hit=m.includes(k); x.classList.toggle('on',hit);
+        if(hit&&x.dataset.grp!==undefined&&x.dataset.show!==k){ x.dataset.show=k; const n=x.querySelector('.ip-n'); x.innerHTML=iconSq(k,col)+(n?n.outerHTML:''); } });
+      el.querySelectorAll('#ip-var-row .ip-ic').forEach(x=>x.classList.toggle('on',x.dataset.vkey===k)); };
+    el.querySelectorAll('.ip-grid [data-key]').forEach(b=>b.onclick=()=>{ hideVar(); pick(b.dataset.key); });
+    const varEl=el.querySelector('#ip-var');
+    const hideVar=()=>{ varEl.classList.remove('open'); varEl.setAttribute('aria-hidden','true'); };
+    el.onclick=ev=>{ if(varEl.classList.contains('open')&&!ev.target.closest('#ip-var')&&!ev.target.closest('[data-grp]')) hideVar(); };
+    el.querySelectorAll('[data-grp]').forEach(b=>b.onclick=()=>{ const g=ICON_GROUPS[+b.dataset.grp], mem=g[1].filter(m=>ICON_TABS[tab][1].includes(m));
+      if(varEl.classList.contains('open')&&varEl.dataset.g===b.dataset.grp){ hideVar(); return; } varEl.dataset.g=b.dataset.grp;
+      varEl.style.setProperty('--ipw',b.offsetWidth+'px');
+      const row=el.querySelector('#ip-var-row');
+      row.innerHTML=mem.map(k=>`<button class="ip-ic ${k===key?'on':''}" data-vkey="${k}" title="${esc(ICON_NAMES[k]||k)}" aria-label="${esc(ICON_NAMES[k]||k)}">${iconSq(k,col)}</button>`).join('');
+      row.scrollLeft=0;
+      row.querySelectorAll('[data-vkey]').forEach(v=>v.onclick=()=>{ pick(v.dataset.vkey); setTimeout(hideVar,180); });
+      varEl.setAttribute('aria-hidden','false'); requestAnimationFrame(()=>varEl.classList.add('open')); });
   };
   const close=()=>{ el.classList.remove('open'); };
   draw(); requestAnimationFrame(()=>el.classList.add('open'));
