@@ -503,6 +503,20 @@
   #toolv{position:fixed; left:0; right:0; z-index:5; overflow:hidden; background:var(--bg,#fbf8f1); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;}
   #toolv .mt-stage{cursor:pointer;} #toolv .mt-stage svg{display:block;}
   .mt-hint{font:600 .72rem Arial,sans-serif; color:#8a8378;}
+  #toolv.mt-col{justify-content:flex-start; overflow-y:auto; -webkit-overflow-scrolling:touch;} #toolv.mt-open{overflow:hidden;}
+  #toolv .mt-svg{position:absolute; left:0; top:0; width:400px; height:440px; transform-origin:0 0; pointer-events:none; overflow:visible;}
+  #toolv .mt-item.lifted svg{visibility:hidden;}
+  #toolv .mt-title{position:absolute; left:0; right:0; top:8px; opacity:0; text-align:center; pointer-events:none; display:flex; flex-direction:column; gap:1px;}
+  #toolv .mt-title b{font:800 15px Arial; color:#2b2620;} #toolv .mt-title span{font:600 11px Arial; color:#8a8378;}
+  .mt-list{width:100%; box-sizing:border-box; padding:14px 12px 20px; display:grid; grid-template-columns:1fr 1fr; gap:14px 14px;}
+  .mt-item{border:0; background:none; padding:6px 2px; display:block; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .mt-item svg{width:100%; height:auto; display:block; overflow:visible;}
+  .mt-item:active svg{transform:scale(.96);}
+  .mt-empty{margin:auto; text-align:center; font:600 13px Arial; color:#8a8378; display:flex; flex-direction:column; gap:6px; padding:20px;} .mt-empty b{font:800 16px Arial; color:#2b2620;}
+  .mt-top{width:100%; box-sizing:border-box; display:flex; align-items:center; gap:10px; padding:0 10px;} .mt-top b{font:800 15px Arial; color:#2b2620; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .mt-back{flex:none; height:32px; padding:0 12px; border:3px solid #000; border-radius:8px; background:#fff; font:700 11px Arial; text-transform:uppercase; color:#2b2620;}
+  .mt-namerow{display:flex; gap:6px;} .mt-name{flex:1; min-width:0; height:38px; border:3px solid #000; border-radius:8px; padding:0 10px; font:700 15px Arial; color:#2b2620; background:#fff; box-sizing:border-box;}
+  .mt-del{flex:none; height:38px; padding:0 12px; border:3px solid #000; border-radius:8px; background:#fff; font:700 11px Arial; text-transform:uppercase; color:#a33;} .mt-del.armed{background:#a33; color:#fff;}
   .mt-build{height:100%; display:flex; flex-direction:column; gap:4px;}
   .mt-build .lab{margin:2px 2px 0;} .mt-build .lab b{color:#2b2620; text-transform:none; letter-spacing:0;}
   .mt-bodies{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px;}
@@ -511,6 +525,22 @@
   .mt-sw{display:flex; gap:6px;}
   .mt-swc{flex:1; max-width:44px; height:36px; border:3px solid #000; border-radius:8px; background:#fff; padding:3px; display:grid;}
   .mt-swc i{border-radius:4px; border:2px solid rgba(0,0,0,.35); box-sizing:border-box;} .mt-swc.on{background:#2b2620;} .mt-swc.on i{border-color:#f6f1e6;}
+  .mt-lg{display:grid; place-items:center; padding:4px;} .mt-lg svg{width:20px; height:20px; fill:#2b2620; stroke:#2b2620;} .mt-lg.on svg{fill:#f6f1e6; stroke:#f6f1e6;}
+  .mt-st{width:100%; min-height:38px; border:3px solid #000; border-radius:8px; padding:6px 10px; background:#fff; text-align:left; font:700 13px Arial; text-transform:uppercase; color:#2b2620; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .mt-st.empty{text-transform:none; color:#a59f93; font-weight:600;}
+  #mtkw{position:fixed; inset:0; z-index:45; background:var(--bg,#efe8da); display:flex; flex-direction:column; transform:translateX(104%); transition:transform .25s ease; -webkit-tap-highlight-color:transparent;}
+  #mtkw.on{transform:none;}
+  .mtk-head{display:flex; align-items:stretch; height:44px; border-bottom:3px solid #000; flex:none;} .mtk-head b{flex:1; display:flex; align-items:center; justify-content:center; font:700 17px Georgia,serif; letter-spacing:.06em; text-transform:uppercase; color:#2b2620; padding-right:96px;}
+  .mtk-done{width:96px; border:0; border-right:3px solid #000; background:#2b2620; color:#f6f1e6; font:700 13px Arial; letter-spacing:.08em; text-transform:uppercase;}
+  .mtk-body{flex:1; min-height:0; display:flex; flex-direction:column; gap:10px; padding:12px;}
+  .mtk-prev svg{width:100%; height:auto; display:block;}
+  .mtk-ta{flex:1; min-height:72px; width:100%; box-sizing:border-box; resize:none; border:3px solid #000; border-radius:10px; padding:10px 12px; font:700 18px Arial; line-height:1.35; letter-spacing:.04em; text-transform:uppercase; color:#2b2620; background:#fff; caret-color:#b3262b;}
+  .mtk-ta::placeholder{text-transform:none; color:#a59f93; font-weight:600;}
+  .mtk-kb{flex:none; position:relative; padding-bottom:env(safe-area-inset-bottom); user-select:none; -webkit-user-select:none; touch-action:manipulation; border-top:3px solid #000;
+    background:repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,255,255,.09) 2px 3px, transparent 3px 5px, rgba(0,0,0,.06) 5px 6px), linear-gradient(180deg,var(--metal-l),var(--metal) 30%,var(--metal) 75%,var(--metal-d));}
+  .mtk-kb button{position:absolute; border:2px solid var(--key-edge); border-radius:7px; background:var(--key); padding:0; display:grid; place-items:center; box-shadow:0 3px 0 var(--key-d), 0 4px 3px rgba(0,0,0,.25); overflow:hidden;}
+  .mtk-kb button svg{display:block; max-width:92%; width:auto;}
+  .mtk-kb button.down{transform:translateY(2px); box-shadow:0 1px 0 var(--key-d);}
   .mt-tl{display:flex; justify-content:space-between; align-items:center;} .mt-tl button{margin-left:6px; height:28px; padding:0 10px; border:3px solid #000; border-radius:8px; background:#fff; font:700 10.5px Arial; text-transform:uppercase; color:#2b2620;}
   .mt-tools{flex:1; min-height:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:5px;}
   .mt-tool{min-height:0; border:3px solid #000; border-radius:8px; background:#fff; padding:4px 2px 3px; display:flex; flex-direction:column; align-items:center; gap:2px; font:700 9px Arial; color:#8a8378; overflow:hidden;}
@@ -768,7 +798,7 @@ function renderHeader(anim){
   }else if(ui.tab==='worn'){
     const W=wornItems(); h=strip([['Worn',fmtW(B.worn)],['Items',W.length],['Skin-out',fmtW(B.pack+B.worn)]]);
   }else if(ui.tab==='tool'){
-    h=strip([['Multi-tool',MT.short()],['Tools',MT.count()]]);
+    h=strip(MT.strip());
   }else if(ui.tab==='stats'){
     h=strip([['Consumables',fmtW(B.cons)],['Worn',fmtW(B.worn)],['Water',L(S.water.cur)]]);
   }else if(ui.tab==='food'){
@@ -787,7 +817,7 @@ function renderFooter(){
     : `<button class="add-btn" data-act="add-item"><i>+</i>${ui.zoom?'Add to '+esc(SEC[ui.zoom].n):'Add item'}</button>`;
   if(ui.tab==='worn') h=`<button class="add-btn" data-act="add-worn"><i>+</i>Add clothing</button>`;
   if(ui.tab==='food') h=`<button class="add-btn" data-act="add-food"><i>+</i>Add food</button>`;
-  if(ui.tab==='tool') h=`<button class="add-btn" data-act="mt-build"><i>+</i>Build your multi-tool</button>`;
+  if(ui.tab==='tool') h=MT.isOpen()?`<button class="add-btn" data-act="mt-build"><i>✎</i>Edit multi-tool</button>`:`<button class="add-btn" data-act="mt-new"><i>+</i>New multi-tool</button>`;
   f.innerHTML=h; sizeChrome();
 }
 
@@ -946,7 +976,193 @@ function card(name,x,y,w,h,o){ const md=Math.min(w,h), p=md*.08, wide=WIDE[name]
 /* ---- the whole thing at a moment t: 0 closed … 1 open ---- */
 const KX=200, KY=262, KS=1;
 /* ---- bodies: each closes up its own way and opens its own way into the square ---- */
-let BODY='swiss', LIST=[];
+let BODY='swiss', LIST=[], LOGO='cross';
+/* ---- the logo: a badge in the middle of the closed body, in a shape that suits the body, that grows into a faint
+   watermark behind the cards when it opens. Any symbol works on any body; 'none' leaves the body plain ---- */
+const LOGOS={
+  none:{n:'None'},
+  cross:{n:'Cross', d:'M-2.6 -8H2.6V-2.6H8V2.6H2.6V8H-2.6V2.6H-8V-2.6H-2.6Z'},
+  star:{n:'Star', d:'M0 -8.5L2.4 -3L8.2 -2.6L3.8 1.3L5.1 7.2L0 4.1L-5.1 7.2L-3.8 1.3L-8.2 -2.6L-2.4 -3Z'},
+  mountain:{n:'Peak', d:'M-8.5 6.5L-2.5 -5.5L0.8 0.2L3 -3L8.5 6.5Z'},
+  tree:{n:'Pine', d:'M0 -8.5L5 -1.5H2L6.5 4H1.2V8.5H-1.2V4H-6.5L-2 -1.5H-5Z'},
+  tent:{n:'Tent', d:'M-8.5 7L0 -7.5L8.5 7ZM-2.4 7L0 2.2L2.4 7Z'},
+  compass:{n:'Compass', d:'M0 -8.8L2.2 -2.2L8.8 0L2.2 2.2L0 8.8L-2.2 2.2L-8.8 0L-2.2 -2.2Z'},
+  bolt:{n:'Bolt', d:'M2 -8.5L-5.5 1H-0.5L-2.5 8.5L5.5 -1H0.5Z'}
+};
+const PLATE={ /* badge shape, its size on the closed body, and the colour it takes */
+  swiss:{d:'M-14 -14H14V2Q14 12 0 18Q-14 12 -14 2Z', cy:2, sc:1, grow:6, col:()=>P.emb},
+  slotted:{d:'M-13 0A13 13 0 1 0 13 0A13 13 0 1 0 -13 0Z', cy:0, sc:.78, grow:6, own:1, col:()=>P.piv},
+  wood:{d:'M-12 -7Q-12 -12 -7 -12H7Q12 -12 12 -7V7Q12 12 7 12H-7Q-12 12 -12 7Z', cy:0, sc:1, grow:5, col:()=>P.bol},
+  carbon:{d:'M-12 0A12 12 0 1 0 12 0A12 12 0 1 0 -12 0Z', cy:0, sc:.62, grow:6, own:1, col:()=>P.scr}
+};
+function logoAt(cx,cy,s0,grow){ const L=LOGOS[LOGO]; if(!L||!L.d) return '';
+  const pl=PLATE[BODY], plc=sep(pl.col(),P.m,.2), sym=sep(P.m,plc,.28), sc=lerp(s0,pl.grow,grow), id='mtlg'+(++WCID);
+  const pt=`transform="translate(0 ${-pl.cy})"`, st=`transform="translate(0 ${pl.cy*.5-pl.cy}) scale(${BODY==='swiss'?1:.9})"`;
+  /* the badge always has the symbol cut out of it; closed, the hole is filled in the symbol's colour, and that fill fades
+     as it opens, so the watermark behind the cards keeps the symbol as a cutout */
+  return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80"><path d="${pl.d}" fill="#fff" ${pt}/><path d="${L.d}" fill="#000" fill-rule="evenodd" ${st}/></mask></defs>`
+    +`<g transform="translate(${n2(cx)} ${n2(cy)}) scale(${n2(sc)})" opacity="${n2(lerp(1,.14,grow))}"><path d="${pl.d}" fill="${plc}" ${pt} mask="url(#${id})"/>`
+    +`<path d="${L.d}" fill="${sym}" fill-rule="evenodd" ${st} opacity="${n2(1-sm(cl(grow*1.8)))}"/></g>`; }
+/* Swiss and Wood: in the middle of the body. Slotted and Carbon split down the middle, so they carry it on their top half:
+   Carbon centred on its top half; Slotted carries it on its hinge pin instead */
+const hasLogo=()=>!!(LOGOS[LOGO]&&LOGOS[LOGO].d);
+function logo(r,grow){ if(PLATE[BODY].own) return ''; return logoAt(r[0]+r[2]/2,r[1]+r[3]/2,PLATE[BODY].sc,grow); }
+/* ===== scratched lettering: a name or note scratched into the body by hand (from the scratch font demo) ===== */
+/* ---- the lettering: each letter is straight strokes on a 4-wide, 6-tall grid (a few letters wider or narrower) ---- */
+const O8=[[1,0,3,0],[3,0,4,1],[4,1,4,5],[4,5,3,6],[3,6,1,6],[1,6,0,5],[0,5,0,1],[0,1,1,0]];
+const PB=[[0,6,0,0],[0,0,3,0],[3,0,4,1],[4,1,4,2],[4,2,3,3],[3,3,0,3]];
+const G={
+  A:[[0,6,2,0],[2,0,4,6],[0.9,3.6,3.1,3.6]],
+  B:[[0,0,0,6],[0,0,3,0],[3,0,4,1],[4,1,4,2],[4,2,3,3],[0,3,3,3],[3,3,4,4],[4,4,4,5],[4,5,3,6],[3,6,0,6]],
+  C:[[4,0,1,0],[1,0,0,1],[0,1,0,5],[0,5,1,6],[1,6,4,6]],
+  D:[[0,0,0,6],[0,0,2.5,0],[2.5,0,4,1.5],[4,1.5,4,4.5],[4,4.5,2.5,6],[2.5,6,0,6]],
+  E:[[0,0,0,6],[0,0,4,0],[0,3,3,3],[0,6,4,6]],
+  F:[[0,0,0,6],[0,0,4,0],[0,3,3,3]],
+  G:[[4,0,1,0],[1,0,0,1],[0,1,0,5],[0,5,1,6],[1,6,4,6],[4,6,4,3.5],[4,3.5,2,3.5]],
+  H:[[0,0,0,6],[4,0,4,6],[0,3,4,3]],
+  I:{w:2,s:[[0,0,2,0],[1,0,1,6],[0,6,2,6]]},
+  J:[[4,0,4,5],[4,5,3,6],[3,6,1,6],[1,6,0,5]],
+  K:[[0,0,0,6],[4,0,0,3.6],[1.4,2.6,4,6]],
+  L:[[0,0,0,6],[0,6,4,6]],
+  M:{w:5,s:[[0,6,0,0],[0,0,2.5,3.8],[2.5,3.8,5,0],[5,0,5,6]]},
+  N:[[0,6,0,0],[0,0,4,6],[4,6,4,0]],
+  O:O8,
+  P:PB,
+  Q:[...O8,[2.4,4.4,4.6,6.6]],
+  R:[...PB,[2,3,4,6]],
+  S:[[4,0,1,0],[1,0,0,1],[0,1,0,2],[0,2,1,3],[1,3,3,3],[3,3,4,4],[4,4,4,5],[4,5,3,6],[3,6,0,6]],
+  T:[[0,0,4,0],[2,0,2,6]],
+  U:[[0,0,0,5],[0,5,1,6],[1,6,3,6],[3,6,4,5],[4,5,4,0]],
+  V:[[0,0,2,6],[2,6,4,0]],
+  W:{w:5.4,s:[[0,0,1.3,6],[1.3,6,2.7,2],[2.7,2,4.1,6],[4.1,6,5.4,0]]},
+  X:[[0,0,4,6],[4,0,0,6]],
+  Y:[[0,0,2,3],[4,0,2,3],[2,3,2,6]],
+  Z:[[0,0,4,0],[4,0,0,6],[0,6,4,6]],
+  0:[...O8,[3.6,0.6,0.4,5.4]],
+  1:{w:3,s:[[0.3,1.2,1.6,0],[1.6,0,1.6,6],[0.2,6,3,6]]},
+  2:[[0,1,1,0],[1,0,3,0],[3,0,4,1],[4,1,4,2],[4,2,0,6],[0,6,4,6]],
+  3:[[0,0,4,0],[4,0,2,2.6],[2,2.6,3,2.6],[3,2.6,4,3.6],[4,3.6,4,5],[4,5,3,6],[3,6,0,6]],
+  4:[[3,6,3,0],[3,0,0,4.2],[0,4.2,4,4.2]],
+  5:[[4,0,0,0],[0,0,0,2.6],[0,2.6,3,2.6],[3,2.6,4,3.6],[4,3.6,4,5],[4,5,3,6],[3,6,0,6]],
+  6:[[3.6,0,1,0],[1,0,0,1],[0,1,0,5],[0,5,1,6],[1,6,3,6],[3,6,4,5],[4,5,4,4],[4,4,3,3],[3,3,0,3]],
+  7:[[0,0,4,0],[4,0,1.4,6]],
+  8:[[1,0,3,0],[3,0,4,1],[4,1,4,2],[4,2,3,3],[3,3,1,3],[1,3,0,2],[0,2,0,1],[0,1,1,0],[1,3,0,4],[0,4,0,5],[0,5,1,6],[1,6,3,6],[3,6,4,5],[4,5,4,4],[4,4,3,3]],
+  9:[[4,3,1,3],[1,3,0,2],[0,2,0,1],[0,1,1,0],[1,0,3,0],[3,0,4,1],[4,1,4,5],[4,5,3,6],[3,6,0.4,6]],
+  '-':{w:3,s:[[0,3.2,3,3.2]]}, '.':{w:1.1,s:[[0,5.3,1.1,5.3],[0,5.7,1.1,5.7],[0,6.1,1.1,6.1],[0.2,5.1,0.2,6.2],[0.9,5.1,0.9,6.2]]}, ',':{w:1,s:[[0.8,5.2,0.1,6.8]]},
+  '!':{w:1.1,s:[[0.55,0,0.55,4.2],[0,5.4,1.1,5.4],[0,5.9,1.1,5.9],[0.25,5.2,0.25,6.1],[0.85,5.2,0.85,6.1]]}, '?':{w:4,s:[[0,1,1,0],[1,0,3,0],[3,0,4,1],[4,1,4,2],[4,2,2,3.4],[2,3.4,2,4.4],[1.5,5.4,2.5,5.4],[1.5,5.9,2.5,5.9],[1.7,5.2,1.7,6.1],[2.3,5.2,2.3,6.1]]},
+  '/':{w:3,s:[[0,6,3,0]]}, '+':{w:4,s:[[2,1.4,2,4.6],[0.4,3,3.6,3]]}, '#':{w:4.4,s:[[1.3,0.6,0.9,5.4],[3.3,0.6,2.9,5.4],[0,2,4.4,2],[0,4,4.4,4]]},
+  '&':{w:4.4,s:[[4.4,6,1,2],[1,2,1,1],[1,1,2,0],[2,0,3,1],[3,1,0,4.4],[0,4.4,0,5],[0,5,1,6],[1,6,2.6,6],[2.6,6,4.4,3.8]]},
+  "'":{w:.8,s:[[0.4,0,0.3,1.6]]}, ' ':{w:2.6,s:[]},
+  '•':{w:1.9,s:[[0,2.25,1.9,2.25],[0,2.75,1.9,2.75],[0,3.25,1.9,3.25],[0,3.75,1.9,3.75],[0.2,2.05,0.2,3.95],[0.7,2.05,0.7,3.95],[1.2,2.05,1.2,3.95],[1.7,2.05,1.7,3.95],[0.1,2.1,1.8,3.9]]}
+};
+const ALIAS={'·':'•','∙':'•','●':'•','⋅':'•','‧':'•','⦁':'•','◦':'•','○':'•','’':"'",'‘':"'",'–':'-','—':'-'};
+/* clean typed text: drop invisible marks (variation selectors, zero-width joins), take accents off letters, map every
+   kind of dot to the bullet, and turn any other mark the font lacks into a bullet too, so nothing goes missing */
+function clean(str){ return [...str.normalize('NFD').replace(/[\u0300-\u036f\ufe00-\ufe0f\u200b-\u200d\u2060\ufeff]/g,'').toUpperCase()]
+  .map(c=>{ c=ALIAS[c]||c; if(G[c]) return c; if(/\s/.test(c)) return ' '; return /[\p{P}\p{S}]/u.test(c)?'•':c; }).join(''); }
+function missing(str){ return [...new Set([...clean(str)].filter(c=>!G[c]))]; }
+const glyph=c=>{ const g=G[ALIAS[c]||c]; if(!g) return null; return Array.isArray(g)?{w:4,s:g}:g; };
+
+/* ---- a small seeded random, so the same text and seed always scratch the same way ---- */
+function rng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const f=n=>Math.round(n*100)/100;
+
+/* a cut from a to b: even along most of its run, drawn to a point at each end, a touch heavier where the blade bit in */
+function sliver(ax,ay,bx,by,w,bite){ const dx=bx-ax, dy=by-ay, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L, N=14, up=[], dn=[]; w=Math.min(w,L*.22);
+  for(let i=0;i<=N;i++){ const t=i/N, k=Math.pow(Math.min(1,t/.2,(1-t)/.14),.7)*(1+bite*(1-t)*.25), x=ax+dx*t, y=ay+dy*t;
+    up.push(`${f(x+nx*w*k/2)} ${f(y+ny*w*k/2)}`); dn.push(`${f(x-nx*w*k/2)} ${f(y-ny*w*k/2)}`); }
+  return 'M'+up.join('L')+'L'+dn.reverse().join('L')+'Z'; }
+
+/* one stroke, scratched: only surface scratches, never a carved groove. Each stroke is a bundle of fine passes; each pass
+   skips where the blade lifted, brightens and dims along its run, frays at the ends, and sometimes chatters across */
+function scratch(x1,y1,x2,y2,u,R,bg){
+  const sc=Math.min(1,Math.hypot(x2-x1,y2-y1)/(u*2.2)), j=()=>(R()-.5)*u*.22*sc; let ax=x1+j(), ay=y1+j(), bx=x2+j(), by=y2+j();
+  const dx0=bx-ax, dy0=by-ay, L0=Math.hypot(dx0,dy0)||1, ux=dx0/L0, uy=dy0/L0, nx=-uy, ny=ux;
+  const over=()=>(R()*.5-.15)*u*sc; const o1=over(), o2=over(); ax-=ux*o1; ay-=uy*o1; bx+=ux*o2; by+=uy*o2;
+  const dx=bx-ax, dy=by-ay, L=Math.hypot(dx,dy)||1;
+  /* on light material the scratches show dark instead of pale */
+  const lt=lum(bg)>.55, shades=lt?[mix(bg,'#000000',.22),mix(bg,'#000000',.32),mix(bg,'#000000',.42),mix(bg,'#000000',.52)]:[mix(bg,'#ffffff',.35),mix(bg,'#ffffff',.5),mix(bg,'#ffffff',.66),mix(bg,'#ffffff',.8)], shadow=lt?mix(bg,'#ffffff',.4):mix(bg,'#000000',.45);
+  const heavy=R()<.4, passes=heavy?4+Math.floor(R()*4):2+Math.floor(R()*3); let s='';
+  for(let p=0;p<passes;p++){
+    const off=(R()-.5)*u*(heavy?.5:.34), tw=(R()-.5)*u*.12, t0=R()*.14, t1=1-R()*.14, w=Math.max(.5,u*(.06+R()*(heavy?.16:.12)));
+    /* the pass is cut into runs: the blade skips now and then, and each run has its own brightness */
+    let t=t0; while(t<t1){ const run=Math.min(t1-t,.12+R()*.4), gap=R()<.3?.02+R()*.06:0;
+      const ta=t, tb=t+run, oa=off-tw+tw*2*ta, ob=off-tw+tw*2*tb;
+      const px=ax+dx*ta+nx*oa, py=ay+dy*ta+ny*oa, qx=ax+dx*tb+nx*ob, qy=ay+dy*tb+ny*ob;
+      s+=`<path d="${sliver(px,py,qx,qy,w*(.7+R()*.6),.2)}" fill="${shades[Math.floor(R()*4)]}" opacity="${f(.45+R()*.5)}"/>`;
+      t=tb+gap; }
+    /* a faint dark edge on some passes, where the scratch catches shadow */
+    if(R()<.35){ const so=off+w*.9; s+=`<path d="${sliver(ax+dx*t0+nx*so,ay+dy*t0+ny*so,ax+dx*t1+nx*so,ay+dy*t1+ny*so,w*.6,0)}" fill="${shadow}" opacity="${f(.18+R()*.22)}"/>`; }
+  }
+  /* frayed ends: a few short hairs splaying off where the blade went in or came out */
+  for(const [ex,ey,sgn] of [[ax,ay,-1],[bx,by,1]]){ const n=sc<1?0:Math.floor(R()*3);
+    for(let i=0;i<n;i++){ const ang=(R()-.5)*.7, len=u*(.4+R()*.9), cx=ux*Math.cos(ang)-uy*Math.sin(ang), cy=uy*Math.cos(ang)+ux*Math.sin(ang);
+      const sx=ex-ux*sgn*len*.5, sy=ey-uy*sgn*len*.5;
+      s+=`<path d="${sliver(sx,sy,sx+cx*sgn*len,sy+cy*sgn*len,u*(.05+R()*.06),0)}" fill="${shades[1+Math.floor(R()*3)]}" opacity="${f(.35+R()*.4)}"/>`; } }
+  /* chatter: the blade juddered, leaving tiny nicks across the line */
+  if(R()<.45){ const n=2+Math.floor(R()*4); for(let i=0;i<n;i++){ const t=.1+R()*.8, h=u*(.12+R()*.18), x=ax+dx*t, y=ay+dy*t, k=(R()-.5)*.6;
+    s+=`<path d="${sliver(x-nx*h+ux*k*h,y-ny*h+uy*k*h,x+nx*h-ux*k*h,y+ny*h-uy*k*h,u*.06,0)}" fill="${shades[2+Math.floor(R()*2)]}" opacity="${f(.3+R()*.4)}"/>`; } }
+  /* fine dust of scuffing along heavier strokes */
+  if(heavy){ const n=2+Math.floor(R()*4); for(let i=0;i<n;i++){ const t=R(), sd=(R()-.5)*u*.9;
+    s+=`<circle cx="${f(ax+dx*t+nx*sd)}" cy="${f(ay+dy*t+ny*sd)}" r="${f(u*.03+R()*u*.04)}" fill="${shades[3]}" opacity=".5"/>`; } }
+  return s; }
+
+/* text, scratched: u is the size of one grid square; letters lean and sit a touch unevenly, as if cut by hand */
+function scratchText(str,x,y,u,seed,bg){ let s='', cx=x;
+  [...str.toUpperCase()].forEach((ch,ci)=>{ const g=glyph(ch); if(!g){ cx+=u*3; return; }
+    const R=rng(seed*7919+ci*104729+ch.charCodeAt(0)*31), lean=(R()-.5)*.06, dy=(R()-.5)*u*.3;
+    g.s.forEach(([a,b,c,d])=>{ const X=v=>cx+v*u, Y=(v,h)=>y+dy+v*u+(h-3)*lean*u;
+      s+=scratch(X(a+(b-3)*lean),Y(b,a),X(c+(d-3)*lean),Y(d,c),u,R,bg); });
+    cx+=(g.w+1.5)*u; });
+  return s; }
+const textWidth=(str,u)=>[...str.toUpperCase()].reduce((w,ch)=>{ const g=glyph(ch); return w+(g?(g.w+1.5)*u:u*3); },0)-1.5*u;
+
+/* word wrap: split the words into 1, 2 or 3 lines, whichever lets the letters be biggest in the space given.
+   Lines are balanced, so two lines come out near equal rather than one long and one stub. Every character typed is
+   kept, dots included, wherever they fall */
+function wrapFit(str,W,H,uMax){ str=clean(str); const words=str.trim().split(/\s+/).filter(Boolean); if(!words.length) return {lines:[''],u:uMax};
+  let best={lines:[words.join(' ')],u:0};
+  const tryLines=raw=>{ const lines=raw.map(l=>l.trim()); if(lines.some(l=>!l)) return;
+    const ws=lines.map(l=>textWidth(l,1)), mw=Math.max(...ws), n=lines.length, u=Math.min(uMax,W/mw,H/(n*6+(n-1)*2.4)), spread=(mw-Math.min(...ws))/mw;
+    if(u>best.u*1.02||(u>best.u*.98&&spread<(best.spread??9))) best={lines,u,spread}; };
+  const n=words.length, J=(a,b)=>words.slice(a,b).join(' ');
+  tryLines([J(0,n)]);
+  for(let i=1;i<n;i++){ tryLines([J(0,i),J(i,n)]); for(let k=i+1;k<n;k++) tryLines([J(0,i),J(i,k),J(k,n)]); }
+  return best; }
+
+/* ---- writing on a body: the text fills a region, and flows around the logo when there is one. Lines that cross the
+   logo split into a part each side of it, hugging it; words are never broken. The size is the biggest that fits the
+   whole text in up to three lines ---- */
+let TEXT='', TSEED=1;
+function flowLayout(words,u,rg0,ob,n){ const mx=u*1.1, my=u*.6, rg=[rg0[0]+mx,rg0[1]+my,rg0[2]-2*mx,rg0[3]-2*my]; const lh=u*8.4, H=n*6*u+(n-1)*2.4*u; if(H>rg[3]||rg[2]<=0) return null;
+  const top=rg[1]+(rg[3]-H)/2, gap=u*2.2, sp=textWidth(' ',u)+u*3, out=[];   /* a space as drawn: the gap after the last letter, the space itself, and the gap before the next */ let wi=0;
+  const width=ws=>ws.reduce((a,w,i)=>a+textWidth(w,u)+(i?sp:0),0);
+  for(let li=0;li<n;li++){ const y=top+li*lh;
+    if(ob&&y<ob[1]+ob[3]&&y+6*u>ob[1]){
+      /* a line split by the logo: take as many words as fit both sides, then share them out so the two sides balance */
+      const La=ob[0]-gap-rg[0], Ra=rg[0]+rg[2]-(ob[0]+ob[2]+gap); let bestK=-1, bestD=1e9, bestTake=0;
+      for(let take=words.length-wi;take>=1;take--){ const ws=words.slice(wi,wi+take); let ok=false;
+        for(let k=0;k<=take;k++){ const lw=width(ws.slice(0,k)), rw=width(ws.slice(k)); if((k===0||lw<=La)&&(k===take||rw<=Ra)){ ok=true; const d=Math.abs(lw-rw); if(d<bestD){ bestD=d; bestK=k; } } }
+        if(ok){ bestTake=take; break; } }
+      if(!bestTake) continue;
+      const ws=words.slice(wi,wi+bestTake), L=ws.slice(0,bestK), Rw=ws.slice(bestK); wi+=bestTake;
+      /* when the logo sits at an end and only one side has room, centre the words in that side instead of hugging it */
+      const oneSide=La<u*6||Ra<u*6;
+      if(L.length) out.push({t:L.join(' '),x:oneSide?rg[0]+(La-width(L))/2:ob[0]-gap-width(L),y,u});
+      if(Rw.length) out.push({t:Rw.join(' '),x:oneSide?ob[0]+ob[2]+gap+(Ra-width(Rw))/2:ob[0]+ob[2]+gap,y,u});
+    }else{ const W=rg[2]; let line=[];
+      while(wi<words.length&&width([...line,words[wi]])<=W){ line.push(words[wi]); wi++; }
+      if(line.length) out.push({t:line.join(' '),x:rg[0]+(W-width(line))/2,y,u}); } }
+  return wi>=words.length?out:null; }
+function scratchFlow(str,rg,ob,uMax,seed,bg,op){ const words=clean(str).trim().split(/\s+/).filter(Boolean); if(!words.length||op<=0) return '';
+  let best=null;
+  for(let n=1;n<=3;n++){ let lo=.4, hi=uMax, got=null; if(!flowLayout(words,lo,rg,ob,n)) continue;
+    for(let k=0;k<16;k++){ const m=(lo+hi)/2, L=flowLayout(words,m,rg,ob,n); if(L){ got=L; lo=m; } else hi=m; }
+    got=got||flowLayout(words,lo,rg,ob,n); if(got&&(!best||lo>best.u*1.04)) best={u:lo,L:got}; }
+  if(!best) return '';
+  const id='mttx'+(++WCID);
+  return `<defs><clipPath id="${id}"><rect x="${n2(rg[0])}" y="${n2(rg[1])}" width="${n2(rg[2])}" height="${n2(rg[3])}" rx="${n2(Math.min(rg[3]/2,6))}"/></clipPath></defs><g opacity="${n2(op)}" clip-path="url(#${id})">${best.L.map((f,i)=>scratchText(f.t,f.x,f.y,f.u,seed+i*101,bg)).join('')}</g>`; }
+const textOp=grow=>1-sm(cl(grow/.25));
 const DK='#3a3f46', DK2='#2b2f35'; let WCID=0;
 const C1=[10,10,380,420];
 const WOOD='#8a5a33', WOODDK='#6e4426', WOODLT='#a3734a';
@@ -961,11 +1177,9 @@ const BODIES={
       +`<rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" fill="${P.m}"/>`
       +`<rect x="${n2(r[0]+14)}" y="${n2(r[1]+5)}" width="${n2(Math.max(0,r[2]-28))}" height="8" rx="4" fill="${P.ml}" opacity="${n2(.55*(1-grow))}"/>`
       +`<rect x="${n2(r[0]+14)}" y="${n2(r[1]+r[3]-14)}" width="${n2(Math.max(0,r[2]-28))}" height="6" rx="3" fill="${P.md}" opacity="${n2(.6*(1-grow))}"/>`;
-    const rv=1-grow; if(rv>0) s+=`<circle cx="${n2(r[0]+40*rv+20*grow)}" cy="${n2(r[1]+r[3]/2)}" r="5" fill="${P.riv}" opacity="${n2(rv)}"/><circle cx="${n2(r[0]+r[2]-40*rv-20*grow)}" cy="${n2(r[1]+r[3]/2)}" r="5" fill="${P.riv}" opacity="${n2(rv)}"/>`;
-    const sx=r[0]+r[2]/2, sy=r[1]+r[3]/2, ssc=lerp(1,6,grow);
-    s+=`<g transform="translate(${n2(sx)} ${n2(sy)}) scale(${n2(ssc)})"><path d="M-14 -14H14V2Q14 12 0 18Q-14 12 -14 2Z" fill="${P.emb}" opacity="${n2(lerp(1,.1,grow))}"/>`
-      +`<path d="M-3 -9H3V-5H7V1H3V5H-3V1H-7V-5H-3Z" fill="${P.m}" opacity="${n2(1-sm(cl(grow*2)))}"/></g>`;
+    const rv=1-grow; if(rv>0) s+=`<circle cx="${n2(r[0]+24*rv+20*grow)}" cy="${n2(r[1]+r[3]/2)}" r="5" fill="${P.riv}" opacity="${n2(rv)}"/><circle cx="${n2(r[0]+r[2]-24*rv-20*grow)}" cy="${n2(r[1]+r[3]/2)}" r="5" fill="${P.riv}" opacity="${n2(rv)}"/>`;
     s+=`<rect x="${n2(r[0]+6)}" y="${n2(r[1]+6)}" width="${n2(r[2]-12)}" height="${n2(r[3]-12)}" rx="${n2(Math.max(2,rad-5))}" fill="none" stroke="${P.md}" stroke-width="3" opacity="${n2(sm(cl((grow-.2)/.6)))}"/>`;
+    if(TEXT){ const cx=r[0]+r[2]/2, cy=r[1]+r[3]/2; s+=scratchFlow(TEXT,[r[0]+36,r[1]+8,r[2]-72,r[3]-16],hasLogo()?[cx-16,cy-18,32,36]:null,4.2,TSEED,P.m,textOp(grow)); }
     return s; }},
   /* two slotted rails: they swing apart like a butterfly on the end pivot and back, then pull apart to become the top and
      bottom of the open frame. The slots ride with the rails and stay evenly spaced from the middle as the rails lengthen */
@@ -976,12 +1190,16 @@ const BODIES={
     s+=`<rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" fill="${P.core}"/>`;
     if(ow>.001) s+=`<rect x="${n2(r[0]+18)}" y="${n2(py-5)}" width="${n2(r[2]-50)}" height="10" rx="5" fill="${P.t}" opacity="${n2(ow)}"/>`;
     const x0=r[0]+24, x1=r[0]+r[2]-46*(1-grow)-20, ax=r[0]+r[2]/2-14*(1-grow);
-    const rail=(y,ang)=>{ let o=`<g transform="rotate(${n2(ang)} ${n2(px)} ${n2(py)})"><rect x="${n2(r[0]+4)}" y="${n2(y)}" width="${n2(r[2]-8)}" height="${n2(rh)}" rx="${n2(rh/2)}" fill="${P.rail}"/>`;
-      for(let k=-9;k<9;k++){ const sx=ax+k*24+4, a=sm(cl(Math.min(sx-x0,x1-(sx+16))/10)); if(a<=0) continue;
+    const rail=(y,ang,top,txt)=>{ let o=`<g transform="rotate(${n2(ang)} ${n2(px)} ${n2(py)})"><rect x="${n2(r[0]+4)}" y="${n2(y)}" width="${n2(r[2]-8)}" height="${n2(rh)}" rx="${n2(rh/2)}" fill="${P.rail}"/>`;
+      const lw=0;
+      for(let k=-9;k<9&&!txt;k++){ const sx=ax+k*24+4, a=sm(cl(Math.min(sx-x0,x1-(sx+16))/10))*1; if(a<=0) continue;
         o+=`<rect x="${n2(sx)}" y="${n2(y+rh*.25)}" width="16" height="${n2(rh*.5)}" rx="${n2(rh*.25)}" fill="${P.slot}" opacity="${n2(a)}"/>`; }
+      if(txt) o+=scratchFlow(TEXT,[r[0]+16,y+2,r[2]-32,rh-4],[px-12,py-12,24,24],2.6,TSEED,P.rail,textOp(grow));
       return o+`</g>`; };
-    s+=rail(r[1]+3,sw)+rail(r[1]+r[3]-3-rh,-sw);
-    s+=`<circle cx="${n2(px)}" cy="${n2(py)}" r="${n2(9*(1-grow))}" fill="${P.piv}"/><circle cx="${n2(px)}" cy="${n2(py)}" r="${n2(3.5*(1-grow))}" fill="${P.slot}"/>`;
+    s+=rail(r[1]+r[3]-3-rh,-sw,0,!!TEXT)+rail(r[1]+3,sw,1);
+    /* the hinge pin: the logo takes its place when there is one */
+    if(LOGOS[LOGO]&&LOGOS[LOGO].d) s+=logoAt(lerp(px,r[0]+r[2]/2,grow),lerp(py,r[1]+r[3]/2,grow),PLATE.slotted.sc,grow);
+    else s+=`<circle cx="${n2(px)}" cy="${n2(py)}" r="${n2(9*(1-grow))}" fill="${P.piv}"/><circle cx="${n2(px)}" cy="${n2(py)}" r="${n2(3.5*(1-grow))}" fill="${P.slot}"/>`;
     return s; }},
   /* wood between metal bolsters: three blade backs rise from the top edge and sink back, then the wood spreads into the
      square with the bolsters as its sides. The grain is fixed to the middle, so it opens out instead of being redrawn */
@@ -997,8 +1215,7 @@ const BODIES={
     const wid='wc'+(++WCID);
     s+=`<defs><clipPath id="mt${wid}"><rect x="${n2(r[0]+3)}" y="${n2(r[1]+3)}" width="${n2(r[2]-6)}" height="${n2(r[3]-6)}" rx="${n2(rad-2)}"/></clipPath></defs>`
       +`<rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" fill="${P.td}"/><g clip-path="url(#mt${wid})">${body}</g>`;
-    const cs=lerp(1,5,grow);
-    s+=`<g transform="translate(${n2(cx)} ${n2(cy)}) scale(${n2(cs)})" opacity="${n2(lerp(1,.14,grow))}"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="${P.bol}"/><path d="M-2.4 -8H2.4V-2.4H8V2.4H2.4V8H-2.4V2.4H-8V-2.4H-2.4Z" fill="${RED}"/></g>`;
+    if(TEXT) s+=scratchFlow(TEXT,[r[0]+bw+8,r[1]+6,r[2]-2*bw-16,r[3]-12],hasLogo()?[cx-15,cy-15,30,30]:null,4.2,TSEED,P.m,textOp(grow));
     return s; }},
   /* carbon fibre: the scale splits along the middle and the halves slide apart, each carrying its own weave and screws,
      showing the steel tools; it closes up, then the weave opens out from the middle into the square, a screw in each corner */
@@ -1014,13 +1231,13 @@ const BODIES={
     const edge=top=>so<=0?'':`<rect x="${n2(r[0])}" y="${n2(top?cy-3:cy)}" width="${n2(r[2])}" height="3" fill="${P.sk}" opacity="${n2(so)}"/>`
       +`<rect x="${n2(r[0])}" y="${n2(top?cy-4.2:cy+3)}" width="${n2(r[2])}" height="1.2" fill="${P.ml}" opacity="${n2(.55*so)}"/>`;
     const half=(dy,clip,ys,top)=>`<g transform="translate(0 ${n2(dy)})"><g clip-path="url(#${clip}${id})"><rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" fill="url(#cw${id})"/>${edge(top)}</g>${screw(r[0]+m,ys)}${screw(r[0]+r[2]-m,ys)}</g>`;
-    s+=half(-sp,'ct',r[1]+m,1)+half(sp,'cb',r[1]+r[3]-m,0);
+    s+=half(-sp,'ct',r[1]+m,1)+half(sp,'cb',r[1]+r[3]-m,0)+(TEXT?`<g transform="translate(0 ${n2(sp)})">${scratchFlow(TEXT,[r[0]+24,cy+3,r[2]-48,r[3]/2-7],null,2.6,TSEED,P.m,textOp(grow))}</g>`:'')+`<g transform="translate(0 ${n2(-sp)})">${logoAt(cx,lerp(r[1]+r[3]/4,cy,grow),PLATE.carbon.sc,grow)}</g>`;
     return s; }}
 };
 function draw(t,opening=true){ const NAMES=LIST;
   const BD=BODIES[BODY], grow=ease(cl((t-BD.pre)/(1-BD.pre)));
   const b0=BD.b0, c1=C1, r=b0.map((v,i)=>lerp(v,c1[i],grow)), rad=lerp(BD.rad0,BD.rad1,grow);
-  let s=BD.draw(t,opening,grow,r,rad);
+  let s=BD.draw(t,opening,grow,r,rad)+logo(r,grow);
   /* the cards land in a 4-column grid once it's open: long tools take two cells */
   const gap=8, M=12, IN=BD.inner(c1);
   let cols=5, SLOTS=[], ROWS=1, cell=0;
@@ -1076,44 +1293,92 @@ function setPal(m,t){ const a=lum(m)>.45?mix(m,'#000000',.45):m, td=mix(t,'#0000
      edge:sep(td,m,.12), riv:sep(tl,m,.2), emb:lum(m)>.55?mix(m,'#000000',.5):CREAM,
      rail, core, slot:sep(mix(rail,'#000000',.6),rail,.14), piv:sep(t,rail,.15),
      grain:lum(m)<.3?mix(m,'#ffffff',.2):mix(m,'#000000',.26), bol:sep(t,m,.15), scr:sep(t,m,.25)}; }
-function cfg(){ if(!S.mtool) S.mtool={body:'swiss', tools:NAMES.slice(), col:{}};
-  const c=S.mtool; if(!BODY_INFO[c.body]) c.body='swiss'; c.col=c.col||{}; c.tools=(c.tools||[]).filter(n=>NAMES.includes(n)); return c; }
-function colOf(b){ const c=cfg(), k=c.col[b]||{}; return {m:k.m||BODY_INFO[b].colors[0][1], t:k.t||TRIMS[0][1]}; }
-function apply(){ const c=cfg(); BODY=c.body; const k=colOf(BODY); setPal(k.m,k.t); LIST=NAMES.filter(n=>c.tools.includes(n)); }
+/* the collection: any number of builds, each with its own name, body, colours and tools */
+let CUR=null;   /* id of the open build; null shows the collection */
+function store(){ if(!Array.isArray(S.mtools)){ S.mtools=[]; if(S.mtool){ S.mtools.push({id:'mt1', name:'My multi-tool', ...S.mtool}); delete S.mtool; } }
+  S.mtools.forEach(c=>{ if(!BODY_INFO[c.body]) c.body='swiss'; c.col=c.col||{}; c.tools=(c.tools||[]).filter(n=>NAMES.includes(n)); c.name=c.name||'Multi-tool'; }); return S.mtools; }
+function cfg(){ const L=store(); return L.find(x=>x.id===CUR)||L[0]||{id:'', name:'', body:'swiss', tools:[], col:{}}; }
+function colOf(b,c=cfg()){ const k=c.col[b]||{}; return {m:k.m||BODY_INFO[b].colors[0][1], t:k.t||TRIMS[0][1]}; }
+/* a build that never picked a logo shows the one its body is known for */
+function logoOf(c){ return LOGOS[c.logo]?c.logo:(c.body==='swiss'||c.body==='wood'?'cross':'none'); }
+function apply(){ const c=cfg(); BODY=c.body; LOGO=logoOf(c); TEXT=c.text||''; TSEED=c.seed||1; const k=colOf(BODY); setPal(k.m,k.t); LIST=NAMES.filter(n=>c.tools.includes(n)); }
 
-/* ---- the stage: tap to open or close, tap a tool for what it does ---- */
-let T=0, dir=0, OPN=true, last=0, last0=0, el=null, host=null, raf=0, LASTKEY='';
+/* ---- the stage: tapping a multi-tool in the collection opens it right there. It lifts out of its card and grows
+   into the open square while the rest of the collection fades away; closing runs the same thing backwards and the
+   collection fades back in as it lands. Open, tap a tool for what it does; tap anywhere else to close. ---- */
+let T=0, dir=0, OPN=true, last=0, last0=0, el=null, host=null, raf=0, LASTKEY='', FROM=null, LASTO=-1;
 const MS=2000;
-function tick(now){ if(!el) return; const dt=(now-last)/MS; last=now;
-  if(dir){ T=cl(T+dir*dt); if(dir<0&&!OPN&&T<BODIES[BODY].pre) T=0; if(T===0||T===1) dir=0; }
+/* opening: it lifts and flies out while its tools flourish, then grows. Closing skips the flourish: it shrinks while it
+   flies home, and the flight and the collection fading back in finish exactly as the body is closed again, so nothing jumps */
+const PRE=()=>BODIES[BODY].pre;
+const zoomOf=t=>OPN?ease(cl(t/.55)):ease(cl((t-PRE())/(1-PRE()))), fadeOf=t=>OPN?1-sm(cl((t-.04)/.3)):1-sm(cl((t-PRE())/.36));
+/* where the stage sits so its closed body lies exactly on the card's picture */
+function fromCard(id){ const c=host&&host.querySelector(`[data-mt="${id}"] svg`); if(!c) return null;
+  const r=c.getBoundingClientRect(), H=host.getBoundingClientRect(), sp=r.width/300;
+  return {x:r.left-H.left-50*sp, y:r.top-H.top+host.scrollTop-205*sp, s:sp}; }
+function toFit(){ const W=host.clientWidth, H=host.clientHeight, s=Math.min((W-16)/400,(H-44)/440);
+  return {x:(W-400*s)/2, y:host.scrollTop+34+(H-44-440*s)/2, s}; }
+function place(){ if(!el||!FROM) return; const z=zoomOf(T), F=toFit(), x=lerp(FROM.x,F.x,z), y=lerp(FROM.y,F.y,z), sc=lerp(FROM.s,F.s,z);
+  el.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
+  const o=fadeOf(T); if(o!==LASTO){ LASTO=o; host.querySelectorAll('.mt-item').forEach(it=>{ it.style.opacity=o; it.style.pointerEvents=o<1?'none':''; }); }
+  const tt=host.querySelector('.mt-title'); if(tt){ tt.style.opacity=sm(cl((T-.6)/.4)); tt.style.top=(host.scrollTop+8)+'px'; } }
+function tick(now){ if(!host) return; const dt=(now-last)/MS; last=now;
+  if(CUR&&dir){ T=cl(T+dir*dt); if(dir<0&&!OPN&&T<BODIES[BODY].pre) T=0; if(T===1) dir=0; if(T===0){ dir=0; shut(); } }
   if(sDir){ sT=cl(sT+sDir*(now-last0)/900); if(sT===0){ sDir=0; SEL=-1; } else if(sT===1) sDir=0; } last0=now;
-  const key=BODY+T+OPN+SEL+sT+P.m+P.t+LIST.length; if(key!==LASTKEY){ el.innerHTML=draw(T,OPN); LASTKEY=key; }
+  if(CUR&&el){ place(); const key=BODY+T+OPN+SEL+sT+P.m+P.t+LIST.length; if(key!==LASTKEY){ el.innerHTML=draw(T,OPN); LASTKEY=key; } }
   raf=requestAnimationFrame(tick); }
+/* the close has landed: the card shows its own picture again and the collection is back */
+function shut(){ const id=CUR; CUR=null; FROM=null; LASTO=-1; if(el){ el.style.display='none'; el.innerHTML=''; } LASTKEY='';
+  if(host){ host.classList.remove('mt-open'); host.querySelectorAll('.mt-item').forEach(it=>{ it.style.opacity=''; it.style.pointerEvents=''; it.classList.remove('lifted'); }); }
+  renderHeader(); renderFooter(); }
 function tap(e){
+  if(!CUR){ const b=e.target.closest('[data-mt]'); if(b) open(b.dataset.mt); return; }
   if(T===1&&!dir){ if(SEL>=0){ sDir=sDir>=0?-1:1; return; }
     const pt=el.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const v=pt.matrixTransform(el.getScreenCTM().inverse());
     const hit=POS.findIndex(p=>p&&v.x>=p[0]&&v.x<=p[0]+p[2]&&v.y>=p[1]&&v.y<=p[1]+p[3]); if(hit>=0){ SEL=hit; sT=0; sDir=1; return; } }
   if(SEL>=0) return;
-  if(dir) dir=-dir; else { dir=T<.5?1:-1; OPN=dir>0; } }
-function mount(h){ apply(); if(host!==h||!el){ host=h; h.innerHTML=`<div class="mt-stage"><svg viewBox="0 0 400 440"></svg></div><div class="mt-hint">Tap to open · tap a tool to see its uses</div>`;
-    el=h.querySelector('svg'); h.querySelector('.mt-stage').onclick=tap; LASTKEY=''; }
-  const W=h.clientWidth-16, H=h.clientHeight-40, w=Math.max(120,Math.min(W,H*400/440)); el.style.width=w+'px'; el.style.height=(w*440/400)+'px';
+  if(dir) dir=-dir; else { dir=-1; OPN=false; FROM=fromCard(CUR)||FROM; } }
+function listHTML(){ const L=store();
+  if(!L.length) return `<div class="mt-empty"><b>No multi-tools yet</b>Tap New multi-tool to build your first one.</div>`;
+  return `<div class="mt-list">${L.map(c=>{ const k=colOf(c.body,c);
+    return `<button class="mt-item" data-mt="${c.id}" aria-label="${esc(c.name)}">${closedSvg(c.body,k,logoOf(c),c.text||'',c.seed)}</button>`; }).join('')}</div>`; }
+function mount(h){
+  const keep=CUR; host=h; h.classList.add('mt-col');
+  h.innerHTML=listHTML()+`<div class="mt-title"></div><svg class="mt-svg" viewBox="0 0 400 440" style="display:none"></svg>`;
+  el=h.querySelector('.mt-svg'); h.onclick=tap; LASTKEY=''; LASTO=-1;
+  if(keep){ CUR=null; open(keep,true); }
   cancelAnimationFrame(raf); last=last0=performance.now(); raf=requestAnimationFrame(tick); }
 function unmount(){ cancelAnimationFrame(raf); el=null; host=null; }
-/* something in the build changed: a new body starts closed; colours and tools change in place */
-function changed(newBody){ if(newBody){ T=0; dir=0; OPN=true; } SEL=-1; sT=0; sDir=0; apply(); LASTKEY=''; }
+/* open a build from its card: animated, or straight to open (a new one, or coming back to the tab) */
+function open(id,instant){ if(!host) return; CUR=id; SEL=-1; sT=0; sDir=0; OPN=true; apply();
+  FROM=fromCard(id)||toFit(); T=instant?1:0; dir=instant?0:1; LASTKEY=''; LASTO=-1;
+  host.classList.add('mt-open'); const it=host.querySelector(`[data-mt="${id}"]`); if(it) it.classList.add('lifted');
+  const tt=host.querySelector('.mt-title'); if(tt) tt.innerHTML=`<b>${esc(cfg().name)}</b><span>Tap a tool to see its uses · tap anywhere else to close</span>`;
+  el.style.display=''; place(); renderHeader(); renderFooter(); }
+function add(){ const L=store(); let n=L.length+1; while(L.some(c=>c.name==='Multi-tool '+n)) n++;
+  const c={id:'mt'+Date.now().toString(36), name:'Multi-tool '+n, body:'swiss', tools:NAMES.slice(), col:{}, text:'', seed:1+Math.floor(Math.random()*9999)}; L.push(c); save();
+  if(host){ const k=CUR; mount(host); } open(c.id,true); sheet(); }
+/* something in the build changed: redraw the open one in place, and refresh its card underneath */
+function changed(){ SEL=-1; sT=0; sDir=0; apply(); LASTKEY='';
+  const c=cfg(), it=host&&host.querySelector(`[data-mt="${c.id}"]`);
+  if(it){ it.querySelector('svg').outerHTML=closedSvg(c.body,colOf(c.body,c),logoOf(c),c.text||'',c.seed); it.setAttribute('aria-label',c.name); }
+  const tt=host&&host.querySelector('.mt-title b'); if(tt) tt.textContent=c.name; }
 
 /* a closed body, drawn small for the builder */
-function preview(b){ const keep=[BODY,P]; BODY=b; const k=colOf(b); setPal(k.m,k.t); const s=draw(0,true); BODY=keep[0]; P=keep[1]; return `<svg viewBox="50 205 300 110">${s}</svg>`; }
+function closedSvg(b,k,lg,txt,seed){ const keep=[BODY,P,LOGO,TEXT,TSEED]; BODY=b; setPal(k.m,k.t); if(lg) LOGO=lg; if(txt!==undefined){ TEXT=txt; TSEED=seed||1; } const s=draw(0,true); [BODY,P,LOGO,TEXT,TSEED]=keep; return `<svg viewBox="50 205 300 110">${s}</svg>`; }
+function preview(b){ const c=cfg(); return closedSvg(b,colOf(b),LOGOS[c.logo]?c.logo:(b==='swiss'||b==='wood'?'cross':'none'),c.text||'',c.seed); }
 function toolTile(n){ return `<svg viewBox="-2 -2 54 54">${card(n,0,0,48,48,1)}</svg>`; }
 
 /* ---- the builder sheet: all on one screen, no scrolling; every change shows at once ---- */
 const SHORTN={'Blade, large':'Blade L','Blade, small':'Blade S','Can opener':'Can opener','Wood saw':'Saw','Scissors':'Scissors','Bottle opener':'Bottle op.','Nail file':'Nail file','Fish scaler':'Fish scaler','Reamer':'Reamer','Pliers':'Pliers','Pen':'Pen','Corkscrew':'Corkscrew','Phillips screwdriver':'Phillips','Chisel':'Chisel','Multipurpose hook':'Hook','Magnifying glass':'Magnifier','Tweezers':'Tweezers','Toothpick':'Toothpick','Pin':'Pin','Key ring':'Key ring'};
 function sheet(){
   const body=`<div class="mt-build">
+    <div class="mt-namerow"><input class="mt-name" maxlength="28" aria-label="Name" value="${esc(cfg().name)}"><button class="mt-del"><b>Delete</b></button></div>
     <div class="lab">Body · <b class="mt-bn"></b></div><div class="mt-bodies"></div>
     <div class="lab">Color · <b class="mt-cn"></b></div><div class="mt-sw" data-k="m"></div>
     <div class="lab">Trim · <b class="mt-trn"></b></div><div class="mt-sw" data-k="t"></div>
+    <div class="lab">Logo · <b class="mt-lgn"></b></div><div class="mt-sw" data-k="l"></div>
+    <div class="lab">Scratched in</div><button class="mt-st" aria-label="Scratched text"></button>
     <div class="lab mt-tl"><span>Tools · <b class="mt-n"></b> of ${NAMES.length}</span><span><button data-tools="all">All</button><button data-tools="none">None</button></span></div>
     <div class="mt-tools">${NAMES.map(n=>`<button class="mt-tool" data-tool="${esc(n)}" aria-label="${esc(n)}">${toolTile(n)}<span>${esc(SHORTN[n]||n)}</span></button>`).join('')}</div></div>`;
   openSheet('Multi-tool', body, null); $('#sh-save').style.visibility='hidden'; $('#sheet').classList.add('fit');
@@ -1122,25 +1387,82 @@ function sheet(){
     sb.querySelector('.mt-bodies').innerHTML=Object.keys(BODY_INFO).map(b=>`<button class="mt-body${b===c.body?' on':''}" data-body="${b}">${preview(b)}<span>${BODY_INFO[b].short}</span></button>`).join('');
     sb.querySelector('[data-k="m"]').innerHTML=cols.map(([n,v])=>`<button class="mt-swc${v===k.m?' on':''}" data-col="${v}" aria-label="${n}"><i style="background:${v}"></i></button>`).join('');
     sb.querySelector('[data-k="t"]').innerHTML=TRIMS.map(([n,v])=>`<button class="mt-swc${v===k.t?' on':''}" data-trim="${v}" aria-label="${n}"><i style="background:${v}"></i></button>`).join('');
+    const lg=logoOf(c);
+    sb.querySelector('[data-k="l"]').innerHTML=Object.keys(LOGOS).map(id=>`<button class="mt-swc mt-lg${id===lg?' on':''}" data-logo="${id}" aria-label="${LOGOS[id].n}">${LOGOS[id].d?`<svg viewBox="-10 -10 20 20"><path d="${LOGOS[id].d}" fill-rule="evenodd"/></svg>`:'<svg viewBox="-10 -10 20 20"><path d="M-6 -6L6 6M6 -6L-6 6" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>'}</button>`).join('');
+    sb.querySelector('.mt-lgn').textContent=LOGOS[lg].n;
     sb.querySelector('.mt-bn').textContent=BODY_INFO[c.body].name;
     sb.querySelector('.mt-cn').textContent=(cols.find(x=>x[1]===k.m)||cols[0])[0];
     sb.querySelector('.mt-trn').textContent=(TRIMS.find(x=>x[1]===k.t)||TRIMS[0])[0];
     sb.querySelectorAll('.mt-tool').forEach(b=>b.classList.toggle('on',c.tools.includes(b.dataset.tool)));
     sb.querySelector('.mt-n').textContent=c.tools.length; };
   paint();
+  const st=sb.querySelector('.mt-st'), showT=()=>{ const t=cfg().text||''; st.textContent=t||'Tap to scratch a name or note into the body'; st.classList.toggle('empty',!t); };
+  showT(); st.onclick=e=>{ e.stopPropagation(); scratchWin(()=>{ showT(); paint(); }); };
+  const nm=sb.querySelector('.mt-name'); nm.oninput=()=>{ const c=cfg(); c.name=nm.value.trim()||'Multi-tool'; save(); renderHeader(); changed(); };
+  armBtn(sb.querySelector('.mt-del'),()=>{ const L=store(), i=L.findIndex(x=>x.id===cfg().id); if(i>=0) L.splice(i,1); save(); closeSheet(); CUR=null; FROM=null; T=0; dir=0; if(host) mount(host); renderHeader(); renderFooter(); });
   sb.onclick=e=>{ const c=cfg(); let nb=false;
-    const b=e.target.closest('[data-body]'), m=e.target.closest('[data-col]'), t=e.target.closest('[data-trim]'), tl=e.target.closest('[data-tool]'), all=e.target.closest('[data-tools]');
+    const b=e.target.closest('[data-body]'), m=e.target.closest('[data-col]'), t=e.target.closest('[data-trim]'), tl=e.target.closest('[data-tool]'), lgb=e.target.closest('[data-logo]'), all=e.target.closest('[data-tools]');
     if(b){ if(b.dataset.body===c.body) return; c.body=b.dataset.body; nb=true; }
     else if(m){ c.col[c.body]={...colOf(c.body), m:m.dataset.col}; }
     else if(t){ c.col[c.body]={...colOf(c.body), t:t.dataset.trim}; }
+    else if(lgb){ c.logo=lgb.dataset.logo; }
     else if(tl){ const n=tl.dataset.tool; c.tools=c.tools.includes(n)?c.tools.filter(x=>x!==n):NAMES.filter(x=>x===n||c.tools.includes(x)); }
     else if(all){ c.tools=all.dataset.tools==='all'?NAMES.slice():[]; }
     else return;
-    save(); changed(nb); paint(); renderHeader(); };
+    save(); changed(); paint(); renderHeader(); };
 }
 /* draw any build at any moment, without touching the saved one (used for checking every combination) */
-function snap(b,m,t,tools,tt,sel=-1){ const k=[BODY,P,LIST,SEL,sT]; BODY=b; setPal(m,t); LIST=NAMES.filter(n=>tools.includes(n)); SEL=sel; sT=sel>=0?1:0; const s=draw(tt,true); [BODY,P,LIST,SEL,sT]=k; return s; }
-return {snap, BODY_INFO, TRIMS, NAMES, WIDE, mount, unmount, sheet, cfg, name:()=>BODY_INFO[cfg().body].name, short:()=>BODY_INFO[cfg().body].short, count:()=>cfg().tools.length};
+function snap(b,m,t,tools,tt,sel=-1,lg,txt=''){ const k=[BODY,P,LIST,SEL,sT,LOGO,TEXT]; BODY=b; TEXT=txt; LOGO=lg||(b==='swiss'||b==='wood'?'cross':'none'); setPal(m,t); LIST=NAMES.filter(n=>tools.includes(n)); SEL=sel; sT=sel>=0?1:0; const s=draw(tt,true); [BODY,P,LIST,SEL,sT,LOGO,TEXT]=k; return s; }
+/* ---- the scratch window: the body up top showing the text as it's cut, the text below in a box that holds several lines,
+   and a keyboard that stays open at the bottom with every letter, number and mark the lettering has ---- */
+/* staggered like a real keyboard: each row shifted a little right of the one above. [label, x, width] in key units */
+const KROWS=(()=>{ const r=(keys,x0)=>keys.map((k,i)=>[k,x0+i,1]);
+  return [[...r('1234567890'.split(''),0),['⌫',10,1.5]],
+    [...r('QWERTYUIOP'.split(''),.5),["'",10.5,1]],
+    [...r('ASDFGHJKL'.split(''),.8),['•',9.8,1]],
+    [...r('ZXCVBNM'.split(''),1.3),[',',8.3,1],['.',9.3,1]],
+    r(['-','!','?','/','&','#','+'],2.25),
+    [['↻',0,2.2],['␣',2.3,6.6],['Done',9,2.5]]]; })();
+const KLAB={'⌫':'DEL','↻':'AGAIN','␣':'SPACE','Done':'DONE'};
+/* a key's label, scratched into the key in the lettering, on the key's own colour */
+function keyLabel(k,seed){ const t=KLAB[k]||k, u=KLAB[k]?2.1:3, w=Math.max(1,textWidth(t,u)), pad=u*1.4;
+  return `<svg viewBox="${n2(-pad)} ${n2(-pad)} ${n2(w+pad*2)} ${n2(6*u+pad*2)}" style="height:${n2((6*u+pad*2))}px">${scratchText(t,0,0,u,seed+k.charCodeAt(0)*13,P.m)}</svg>`; }
+function scratchWin(onClose){
+  const c=cfg(), w=document.createElement('div'); w.id='mtkw';
+  w.innerHTML=`<div class="mtk-head"><button class="mtk-done">Done</button><b>Scratch it in</b></div>
+    <div class="mtk-body"><div class="mtk-prev"></div><textarea class="mtk-ta" inputmode="none" autocapitalize="characters" spellcheck="false" placeholder="Type a name or note" aria-label="Scratched text"></textarea></div>
+    <div class="mtk-kb"></div>`;
+  document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add('on'));
+  const ta=w.querySelector('.mtk-ta'), prev=w.querySelector('.mtk-prev'), kb=w.querySelector('.mtk-kb');
+  /* the keyboard: the build's metal for the tray, its body colour for the keys, every label scratched in */
+  const keys=()=>{ apply(); const W=kb.clientWidth-8, U=W/11.5, H=Math.min(44,Math.max(36,U*1.25)), G=4;
+    kb.style.setProperty('--metal',P.t); kb.style.setProperty('--metal-d',P.td); kb.style.setProperty('--metal-l',P.tl);
+    kb.style.setProperty('--key',P.m); kb.style.setProperty('--key-d',P.md); kb.style.setProperty('--key-edge',sep(P.md,P.t,.12));
+    kb.style.height=(KROWS.length*(H+G)+G+8)+'px';
+    kb.innerHTML=KROWS.map((row,ri)=>row.map(([k,x,wd])=>`<button data-k="${esc(k)}" aria-label="${k==='⌫'?'Delete':k==='␣'?'Space':k==='↻'?'Scratch it again':k}" style="left:${n2(4+x*U+G/2)}px; top:${n2(G+ri*(H+G))}px; width:${n2(wd*U-G)}px; height:${n2(H)}px">${keyLabel(k,c.seed||1)}</button>`).join('')).join(''); };
+  requestAnimationFrame(keys);
+  ta.value=c.text||''; ta.setSelectionRange(ta.value.length,ta.value.length);
+  const draw=()=>{ const k=colOf(c.body,c); prev.innerHTML=closedSvg(c.body,k,logoOf(c),c.text||'',c.seed).replace('viewBox="50 205 300 110"','viewBox="58 222 284 76"'); };
+  const set=v=>{ c.text=v.replace(/\n/g,' '); if(!c.seed) c.seed=1+Math.floor(Math.random()*9999); save(); changed(); draw(); };
+  const put=s=>{ const a=ta.selectionStart, b=ta.selectionEnd; ta.setRangeText(s,a,b,'end'); set(ta.value); };
+  const del=()=>{ let a=ta.selectionStart, b=ta.selectionEnd; if(a===b){ if(!a) return; a--; } ta.setRangeText('',a,b,'end'); set(ta.value); };
+  const close=()=>{ w.classList.remove('on'); setTimeout(()=>w.remove(),250); onClose&&onClose(); };
+  ta.oninput=()=>set(ta.value);   /* a hardware keyboard still works */
+  let rep=null, rept=null; const stop=()=>{ clearTimeout(rept); clearInterval(rep); rep=rept=null; };
+  w.querySelector('.mtk-kb').addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; e.preventDefault(); const k=b.dataset.k;
+    b.classList.add('down'); setTimeout(()=>b.classList.remove('down'),110);
+    if(k==='⌫'){ del(); rept=setTimeout(()=>{ rep=setInterval(del,60); },380); }
+    else if(k==='␣') put(' ');
+    else if(k==='•'){ const a=ta.selectionStart, l=ta.value.slice(0,a); put((l&&!/\s$/.test(l)?' ':'')+'• '); }
+    else if(k==='↻'){ c.seed=1+Math.floor(Math.random()*9999); save(); changed(); draw(); keys(); }
+    else if(k==='Done') close();
+    else put(k); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>w.querySelector('.mtk-kb').addEventListener(ev,stop));
+  w.querySelector('.mtk-done').onclick=close;
+  draw(); }
+/* what the header shows */
+function strip(){ const L=store(); return CUR?[['Multi-tool',BODY_INFO[cfg().body].short],['Tools',cfg().tools.length]]:[['Multi-tools',L.length],['Tools',L.reduce((a,c)=>a+c.tools.length,0)]]; }
+return {snap, strip, add, open, isOpen:()=>!!CUR, BODY_INFO, TRIMS, NAMES, WIDE, mount, unmount, sheet, cfg, name:()=>BODY_INFO[cfg().body].name, short:()=>BODY_INFO[cfg().body].short, count:()=>cfg().tools.length};
 })();
 function viewTool(){ return ''; }
 function toolLayer(){ let el=document.getElementById('toolv'); if(!el){ el=document.createElement('div'); el.id='toolv'; document.body.appendChild(el); }
@@ -6377,6 +6699,7 @@ document.addEventListener('click',e=>{
     case 'worn-item': wornPick(id); break;
     case 'packs':{ packsSheet(); break; }
     case 'mt-build':{ MT.sheet(); break; }
+    case 'mt-new':{ MT.add(); break; }
     case 'add-item':{ const zb=ui.bagZoom&&(S.bags||[]).find(b=>b.id===ui.bagZoom); if(zb){ addHere(zb.sec,zb.id); break; } if(ui.zoom&&ui.zoom!=='hyd'){ addHere(ui.zoom,null); break; } itemForm(null, ui.zoom==='hyd'?'hyd':null); break; }
     case 'edit-item': itemForm(S.items.find(i=>i.id===id)); break;
     case 'add-food': foodForm(null); break;
