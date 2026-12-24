@@ -336,6 +336,9 @@
 .seg2 button.on{background:#2b2620; color:#fff;} .seg2.wrap{flex-wrap:wrap;} .seg2.wrap button{flex:1 1 30%;}
 #pk [data-zipin]{cursor:pointer;}
 
+.bagov{position:fixed; left:0; top:0; width:100vw; height:100vh; overflow:visible; pointer-events:none; z-index:30; will-change:transform;}
+.bagov .blk.tl rect{stroke:none;}
+
   .ic-pick{display:flex; align-items:center; gap:10px; width:100%; height:64px; margin:0; padding:0 10px 0 6px; border:3px solid #000; border-radius:8px; background:#fff; text-align:left;}
   .ic-pick .ic-t{flex:none; width:50px; height:50px; display:flex;} .ic-pick .ic-t svg{width:100%; height:100%;}
   .ic-pick .ic-tx{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;} .ic-pick b{font:600 .95rem Georgia,serif;} .ic-pick small{font:700 .58rem Arial,sans-serif; letter-spacing:.6px; text-transform:uppercase; color:var(--muted);}
@@ -4420,9 +4423,18 @@ function bagCard(b){
       +(clear?'':`<rect x="${W*.8}" y="${L}" width="${W*.12}" height="${H-L-8}" fill="${shadeC(tc,-.62)}" opacity=".22"/>`)+`</g>`
       +`<path d="${body}" fill="none" stroke="${shadeC(tc,-.42)}" stroke-width="5" pointer-events="none"/>`
       +`<rect x="2" y="4" width="${W-4}" height="${L}" rx="16" fill="#26282b" pointer-events="none"/>`
-      +[...Array(13)].map((_,i)=>`<rect x="${14+i*(W-28)/13}" y="12" width="${(W-28)/13*.5}" height="${L-16}" rx="3" fill="#3a3d41" pointer-events="none"/>`).join('')
-      +`<rect x="2" y="4" width="${W-4}" height="10" rx="5" fill="#45494e" pointer-events="none"/>`
-      +`<rect x="${W/2-34}" y="${L/2-8}" width="68" height="22" rx="6" fill="#4a4e53" pointer-events="none"/><rect x="${W/2-24}" y="${L/2-2}" width="48" height="10" rx="3" fill="#1d1f21" pointer-events="none"/>`;
+      +(()=>{ /* the lid turns as it opens: ridges and notch slide right together in step with the zoom (the notch carries on off the edge), and back when it closes.
+           while it spins fast the ridges blur into the lid, so they never seem to jump */
+        const P=(W-28)/13, spin=b.mix!=null?b.mix:(open?1:0), sh=spin*(W/2+44), o=((sh%P)+P)%P, nx=W/2-34+sh, mv=b.mv||0;
+        return `<clipPath id="${id}r"><rect x="14" y="0" width="${W-28-P*.5}" height="${L+8}"/></clipPath><clipPath id="${id}l"><rect x="2" y="4" width="${W-4}" height="${L}" rx="16"/></clipPath>`
+          +`<g clip-path="url(#${id}r)" pointer-events="none" opacity="${(1-.8*mv).toFixed(3)}">`
+          +[...Array(15)].map((_,i)=>`<rect x="${n2(14+(i-1)*P+o)}" y="12" width="${n2(P*.5)}" height="${L-16}" rx="3" fill="#3a3d41"/>`).join('')+`</g>`
+          +(mv>0?`<rect x="14" y="12" width="${W-28-P*.5}" height="${L-16}" rx="3" fill="#3a3d41" opacity="${(.4*mv).toFixed(3)}" pointer-events="none"/>`:'')
+          +`<rect x="2" y="4" width="${W-4}" height="10" rx="5" fill="#45494e" pointer-events="none"/>`
+          +(nx<W-2?`<g clip-path="url(#${id}l)" pointer-events="none"><rect x="${n2(nx)}" y="${L/2-8}" width="68" height="22" rx="6" fill="#4a4e53"/><rect x="${n2(nx+10)}" y="${L/2-2}" width="48" height="10" rx="3" fill="#1d1f21"/></g>`:'')
+          /* as the notch turns round the edge it shows as a nub on the side of the lid */
+          +(()=>{ const q=Math.max(0,Math.min(1,(nx+68-(W-2))/68)); if(q<=0) return ''; const d=n2(9*q);
+            return `<path d="M${W-4} ${L/2-9}H${n2(W-2+d-4)}Q${n2(W-2+d)} ${L/2-9} ${n2(W-2+d)} ${L/2-5}V${L/2+11}Q${n2(W-2+d)} ${L/2+15} ${n2(W-2+d-4)} ${L/2+15}H${W-4}Z" fill="#4a4e53" pointer-events="none"/>`; })(); })();
     if(!open){ const fs=Math.min(40,(W-60)/Math.max(3,nm.length*.5)), pw=Math.min(W-60,nm.length*fs*.55+30);
       over+=`<g transform="rotate(-2 ${W/2} ${L+40+fs})" pointer-events="none"><rect x="${W/2-pw/2}" y="${L+24}" width="${pw}" height="${fs*1.5}" rx="6" fill="#fff" opacity=".93"/><text x="${W/2}" y="${L+24+fs*.78}" text-anchor="middle" dominant-baseline="central" style="font:700 ${fs}px ${HF};fill:#2b2620">${esc(nm)}</text></g>`; }
   } else if(!zip){
@@ -4475,6 +4487,8 @@ function bagCard(b){
       for(const [k,a] of A){ const o=Bo.get(k)||a, lp=(u,v)=>u+(v-u)*E, p=a.p;
         const cx=bx0+lp(a.fx,o.fx)*bw, cy=by0+lp(a.fy,o.fy)*bh, cw=lp(a.fw,o.fw)*bw, ch=lp(a.fh,o.fh)*bh;
         if(p.bag){ const hide=ui.bagZoom===p.bag.id?'opacity:0;':''; s+=`<g ${open?`data-zipin="${p.bag.id}"`:''} style="${hide}">${shadowOf(cx,cy,cw,ch,.32)}${bagCard({bag:p.bag, lay:p.lay, x:cx, y:cy, w:cw, h:ch, nest:1, upx:upx})}</g>`; continue; }
+        /* mid-animation the contents are blurred anyway, so each card is drawn as a quick stand-in (keeps the zoom smooth on phones) */
+        if(b.tw){ const q=o.p||p, T=tileIcon(q.key,q.rot,q.it.col), rx=Math.min(cw,ch)*.14, sw=3*upx; s+=`<rect x="${n2(cx)}" y="${n2(cy)}" width="${n2(cw)}" height="${n2(ch)}" rx="${n2(rx)}" fill="${T.c}" stroke="#f6f1e6" stroke-width="${n2(sw)}"/><rect x="${n2(cx+cw*.3)}" y="${n2(cy+ch*.3)}" width="${n2(cw*.4)}" height="${n2(ch*.4)}" rx="${n2(rx*.6)}" fill="#f6f1e6" opacity=".55"/>`; continue; }
         s+=cardOf(o.p||p,cx,cy,cw,ch,open,fo,open?.32:.2); }
       s+='</g></g>'; }
   } else if(!open&&!zip){
@@ -4514,16 +4528,25 @@ function svgRect(el){ return ['x','y','width','height'].map(a=>+el.getAttribute(
 function tweenSvg(el,from,to,ms,done){ const t0=performance.now(), ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const step=now=>{ const p=Math.min(1,(now-t0)/ms), e=ease(p); ['x','y','width','height'].forEach((a,i)=>el.setAttribute(a,(from[i]+(to[i]-from[i])*e).toFixed(2))); if(p<1) requestAnimationFrame(step); else done&&done(); };
   requestAnimationFrame(step); }
-function tweenBag(id,from,to,ms,opening,done){ const t0=performance.now(), ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  const step=now=>{ const blk=document.querySelector(`#pk .sec.act [data-bag="${id}"]`), B=BAGB[id]; if(!blk||!B){ done&&done(); return; }
+function tweenBag(id,from,to,ms,opening,done){ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  /* the moving bag is drawn in its own layer above the pack, so redrawing it each frame doesn't repaint the whole pack (smooth on phones).
+     The clock starts on the first drawn frame, so a slow first frame can't make it skip ahead. */
+  let t0=null, ov=null, og=null, blk0=null, B0=null;
+  const finish=()=>{ const blk=document.querySelector(`#pk .sec.act [data-bag="${id}"]`), B=B0||BAGB[id]; if(blk&&B) blk.innerHTML=bagCard(B); if(ov) ov.remove(); done&&done(); };
+  const step=now=>{ const blk=document.querySelector(`#pk .sec.act [data-bag="${id}"]`), B=BAGB[id]; if(!blk||!B){ if(ov) ov.remove(); done&&done(); return; }
+    if(t0===null){ t0=now; B0=B; const m=blk.parentNode.getScreenCTM();
+      ov=document.createElementNS('http://www.w3.org/2000/svg','svg'); ov.setAttribute('class','bagov'); ov.setAttribute('aria-hidden','true');
+      og=document.createElementNS('http://www.w3.org/2000/svg','g'); og.setAttribute('transform',`matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+      const inn=document.createElementNS('http://www.w3.org/2000/svg','g'); inn.setAttribute('class','blk tl bagb'); og.appendChild(inn); ov.appendChild(og); document.body.appendChild(ov);
+      blk0=blk; blk.innerHTML=''; og=inn; }
     const p=Math.min(1,(now-t0)/ms), e=ease(p), g=gapU(B.k||0), r=[0,1,2,3].map(i=>from[i]+(to[i]-from[i])*e), wc=B.lay.w*100, wo=Math.max(B.lay.w,B.lay.h)*100, bl=isBear(B.bag)?7:null, Wu=opening?wc+(wo-wc)*e:wo+(wc-wo)*e;
-    blk.innerHTML=bagCard({...B, tw:1, Wu, blur:bl, mix:opening?e:1-e, x:r[0]-g/2, y:r[1]-g/2, w:r[2]+g, h:r[3]+g, fade:opening?Math.max(0,Math.min(1,(p-.3)/.7)):null});
+    og.innerHTML=bagCard({...B, tw:1, Wu, blur:bl, mix:opening?e:1-e, mv:(p<.5?12*p*p:3*Math.pow(2-2*p,2))/3, x:r[0]-g/2, y:r[1]-g/2, w:r[2]+g, h:r[3]+g, fade:opening?Math.max(0,Math.min(1,(p-.3)/.7)):null});
     if(p<1) requestAnimationFrame(step); else {
       /* a bear canister grows to its full size still blurred, then its contents come into focus */
-      if(opening&&isBear(B.bag)){ blk.innerHTML=bagCard({...B, blur:7}); const fe=blk.querySelector('feGaussianBlur'), t1=performance.now();
-        const un=n2=>{ const q=Math.min(1,(n2-t1)/260); if(fe) fe.setAttribute('stdDeviation',(7*(1-q)).toFixed(2)); if(q<1) requestAnimationFrame(un); else { blk.innerHTML=bagCard(B); done&&done(); } };
+      if(opening&&isBear(B.bag)){ og.innerHTML=bagCard({...B, blur:7}); const fe=og.querySelector('feGaussianBlur'); let t1=null;
+        const un=n2=>{ if(t1===null) t1=n2; const q=Math.min(1,(n2-t1)/260); if(fe) fe.setAttribute('stdDeviation',(7*(1-q)).toFixed(2)); if(q<1) requestAnimationFrame(un); else finish(); };
         requestAnimationFrame(un); return; }
-      blk.innerHTML=bagCard(B); done&&done(); } };
+      finish(); } };
   requestAnimationFrame(step); }
 function bagEls(id){ const g=document.querySelector(`#pk .sec.act [data-bag="${id}"]`); return {g, s:g&&g.firstElementChild, others:[...document.querySelectorAll('#pk .sec.act .blk')].filter(x=>x!==g)}; }
 function svgPt(el,X,Y){ const m=el.getScreenCTM().inverse(), p=new DOMPoint(X,Y).matrixTransform(m); return [p.x,p.y]; }
