@@ -499,6 +499,23 @@
   #allv{position:fixed; left:0; right:0; z-index:5; overflow-y:auto; overflow-x:hidden; background:var(--bg,#fbf8f1);}
   #allv > svg{display:block;} #allv .all-c{cursor:pointer;}
   .all-empty{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#8a8378; font:600 .9rem Arial,sans-serif;}
+  /* Tool tab */
+  #toolv{position:fixed; left:0; right:0; z-index:5; overflow:hidden; background:var(--bg,#fbf8f1); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;}
+  #toolv .mt-stage{cursor:pointer;} #toolv .mt-stage svg{display:block;}
+  .mt-hint{font:600 .72rem Arial,sans-serif; color:#8a8378;}
+  .mt-build{height:100%; display:flex; flex-direction:column; gap:4px;}
+  .mt-build .lab{margin:2px 2px 0;} .mt-build .lab b{color:#2b2620; text-transform:none; letter-spacing:0;}
+  .mt-bodies{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px;}
+  .mt-body{border:3px solid #000; border-radius:8px; background:#fff; padding:5px 3px 4px; display:flex; flex-direction:column; align-items:center; gap:3px; font:700 9.5px Arial; letter-spacing:.06em; text-transform:uppercase; color:#8a8378;}
+  .mt-body svg{width:100%; height:auto; display:block;} .mt-body.on{background:#e2c27a; color:#2b2620;}
+  .mt-sw{display:flex; gap:6px;}
+  .mt-swc{flex:1; max-width:44px; height:36px; border:3px solid #000; border-radius:8px; background:#fff; padding:3px; display:grid;}
+  .mt-swc i{border-radius:4px; border:2px solid rgba(0,0,0,.35); box-sizing:border-box;} .mt-swc.on{background:#2b2620;} .mt-swc.on i{border-color:#f6f1e6;}
+  .mt-tl{display:flex; justify-content:space-between; align-items:center;} .mt-tl button{margin-left:6px; height:28px; padding:0 10px; border:3px solid #000; border-radius:8px; background:#fff; font:700 10.5px Arial; text-transform:uppercase; color:#2b2620;}
+  .mt-tools{flex:1; min-height:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:5px;}
+  .mt-tool{min-height:0; border:3px solid #000; border-radius:8px; background:#fff; padding:4px 2px 3px; display:flex; flex-direction:column; align-items:center; gap:2px; font:700 9px Arial; color:#8a8378; overflow:hidden;}
+  .mt-tool svg{flex:1; min-height:0; width:100%; display:block; opacity:.3; filter:grayscale(1); transition:opacity .15s;} .mt-tool span{white-space:nowrap;}
+  .mt-tool.on{background:#2f5d50; color:#f6f1e6;} .mt-tool.on svg{opacity:1; filter:none;}
 </style>
 </head>
 <body>
@@ -701,7 +718,9 @@ function countUp(el,to,fmt,ms=550){
 /* =========================================================
    header, tabs, footer
    ========================================================= */
-const ALL_TABS=[['pack','Pack','pack'],['all','All','grid'],['worn','Worn','user'],['stats','Stats','chart'],['food','Food','apple'],['data','Data','data']];
+IC.grid='M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z';
+IC.knife='M4 13h14a3 3 0 0 1 0 6H6a3 3 0 0 1-3-3v0a3 3 0 0 1 1-3zM7 13l11-7.5 1.5 2L11 13M7 16h9';
+const ALL_TABS=[['pack','Pack','pack'],['all','All','grid'],['tool','Tool','knife'],['worn','Worn','user'],['stats','Stats','chart'],['food','Food','apple'],['data','Data','data']];
 const HIDDEN_TABS=['stats','food'];
 const TABS=ALL_TABS.filter(t=>!HIDDEN_TABS.includes(t[0]));
 $('#tabs').insertAdjacentHTML('beforeend',TABS.map(([id,n,ic])=>`<div class="tab" data-tab="${id}">${svgI(ic)}<span>${n}</span></div>`).join(''));
@@ -748,6 +767,8 @@ function renderHeader(anim){
     else h=strip([['Pack weight',fmtW(B.pack),'hw-pack'],['Base',fmtW(B.base),'hw-base'],['Water',L(S.water.cur)]]);
   }else if(ui.tab==='worn'){
     const W=wornItems(); h=strip([['Worn',fmtW(B.worn)],['Items',W.length],['Skin-out',fmtW(B.pack+B.worn)]]);
+  }else if(ui.tab==='tool'){
+    h=strip([['Multi-tool',MT.short()],['Tools',MT.count()]]);
   }else if(ui.tab==='stats'){
     h=strip([['Consumables',fmtW(B.cons)],['Worn',fmtW(B.worn)],['Water',L(S.water.cur)]]);
   }else if(ui.tab==='food'){
@@ -766,6 +787,7 @@ function renderFooter(){
     : `<button class="add-btn" data-act="add-item"><i>+</i>${ui.zoom?'Add to '+esc(SEC[ui.zoom].n):'Add item'}</button>`;
   if(ui.tab==='worn') h=`<button class="add-btn" data-act="add-worn"><i>+</i>Add clothing</button>`;
   if(ui.tab==='food') h=`<button class="add-btn" data-act="add-food"><i>+</i>Add food</button>`;
+  if(ui.tab==='tool') h=`<button class="add-btn" data-act="mt-build"><i>+</i>Build your multi-tool</button>`;
   f.innerHTML=h; sizeChrome();
 }
 
@@ -819,19 +841,329 @@ function afterAll(){
 }
 let allRZ=null; addEventListener('resize',()=>{ if(ui.tab!=='all') return; clearTimeout(allRZ); allRZ=setTimeout(afterAll,120); });
 
+/* ===== Tool tab: build your own multi-tool. Pick a body, its colours and the tools it holds; tap it to open it like a
+   container and tap a tool to see what it's for. Stands on its own: nothing here touches the pack. ===== */
+const MT=(()=>{
+const RED='#b3262b', RDK='#86191d', RLT='#d24a4e', ST='#c9ccd1', SDK='#8e939a', SLT='#e9ebee', CREAM='#f6f1e6', CARD='#4a525c';
+const n2=v=>+(+v).toFixed(2), cl=v=>Math.max(0,Math.min(1,v)), sm=v=>v*v*(3-2*v), ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---- the knife: tools drawn pointing right from their pivot, then turned into place ---- */
+const TOOL={
+  blade:`<path d="M0 -8H96Q118 -8 130 2L128 6Q110 2 96 6H0Z" fill="${ST}"/><path d="M8 -3H92" stroke="${SLT}" stroke-width="2" stroke-linecap="round"/>`,
+  small:`<path d="M0 -6H70Q86 -6 94 1L92 4Q80 1 70 5H0Z" fill="${ST}"/>`,
+  saw:`<path d="M0 -7H104L112 0L104 6${[...Array(13)].map((_,i)=>`L${100-i*8} 6L${96-i*8} 10`).join('')}L0 6Z" fill="${ST}"/>`,
+  scissors:`<path d="M0 -6H40L70 -2L72 1L40 0V5H0Z" fill="${ST}"/><path d="M40 0L72 4L70 7L40 5Z" fill="${SDK}"/>`,
+  can:`<path d="M0 -6H56Q66 -6 66 2Q60 -1 58 4L64 10L56 10L50 4H0Z" fill="${ST}"/>`,
+  bottle:`<path d="M0 -7H62V-2H54V2H66V7H0Z" fill="${ST}"/>`,
+  cork:`<path d="M0 -4H22V4H0Z" fill="${ST}"/><path d="M22 0${[...Array(6)].map((_,i)=>`Q${26+i*8} -9 ${30+i*8} 0Q${34+i*8} 9 ${38+i*8} 0`).join('')}" stroke="${ST}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  awl:`<path d="M0 -5H30L84 0L30 5H0Z" fill="${ST}"/><circle cx="40" cy="0" r="1.8" fill="${SDK}"/>`
+};
+/* pivot, tool, closed angle, open angle (degrees) */
+const PIV=[[118,0],[282,0]];
+const TOOLS=[[0,'saw',0,-34],[0,'scissors',0,-56],[0,'small',0,-79],[0,'blade',0,-102],
+             [1,'cork',180,214],[1,'awl',180,237],[1,'bottle',180,259],[1,'can',180,281]];   /* blades open from one end, can and bottle openers from the other; corkscrew and reamer ride along */
+function knife(o,cx,cy,sc,noHandle){   /* o: 0 closed … 1 tools fanned out */
+  let s=`<g transform="translate(${n2(cx)} ${n2(cy)}) scale(${n2(sc)}) translate(-200 0)">`;
+  TOOLS.forEach(([p,k,a0,a1],i)=>{ const e=sm(cl(o*1.25-i*.04)), a=lerp(a0,a1,e); s+=`<g transform="translate(${PIV[p][0]} 0) rotate(${n2(a)})">${TOOL[k]}</g>`; });
+  /* the handle on top: red scales with silver ends, the cross on a shield */
+  if(!noHandle) s+=`<rect x="78" y="-30" width="244" height="60" rx="30" fill="${SDK}"/><rect x="84" y="-27" width="232" height="54" rx="27" fill="${RED}"/>`
+    +`<rect x="98" y="-22" width="204" height="8" rx="4" fill="${RLT}" opacity=".55"/><rect x="98" y="16" width="204" height="6" rx="3" fill="${RDK}" opacity=".6"/>`
+    +`<circle cx="${PIV[0][0]}" cy="0" r="5" fill="${SLT}"/><circle cx="${PIV[1][0]}" cy="0" r="5" fill="${SLT}"/>`
+    +`<path d="M186 -14H214V2Q214 12 200 18Q186 12 186 2Z" fill="${CREAM}"/><path d="M197 -9H203V-5H207V1H203V5H197V1H193V-5H197Z" fill="${RED}"/>`;
+  return s+'</g>'; }
+
+/* ---- the tool cards, app style: coloured card, cream icon, thick and thin lines ---- */
+/* flat-art tool icons: solid cream shapes with fine dark detail lines; dark pivot holes where they hinge.
+   Long tools sit on 2 x 1 cards (96 x 48 box), the rest on square cards (48 x 48 box). */
+const D=`fill="none" stroke="${CARD}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"`, PV=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.3" fill="${CARD}"/>`;
+const TEETH=(x0,x1,yb,dy)=>{ let d=''; for(let x=x1;x>x0+3;x-=5) d+=`L${x} ${yb+dy}L${x-2.5} ${yb}`; return d; };
+const TOOLSET=[
+  /* in rows of five cells: two long tools and one small, then the small ones together */
+  ['Blade, large',1,'Main blade: drop point with a nail nick',['General cutting','Slicing','Carving']],
+  ['Blade, small',1,'Shorter blade for finer work',['Finer, precise cuts','Trimming and peeling','Small whittling']],
+  ['Can opener',0,'Hook and cutting edge, 3 mm screwdriver tip',['Opening cans: hook under the rim, lift the handle','Small screws in electronics','Small appliances']],
+  ['Wood saw',1,'Coarse teeth along the edge',['Sawing small branches','Cutting dowels','Shaping small pieces of wood']],
+  ['Scissors',1,'Spring-opened, the spring is replaceable',['Cutting paper','Cutting fabric','Trimming thin materials']],
+  ['Bottle opener',0,'Cap lifter with 6 mm screwdriver and wire stripper',['Lifting bottle caps','Medium screws (6 mm tip)','Stripping wire (side notch)']],
+  ['Nail file',1,'Nail file, metal file and nail cleaner',['Filing nails','Smoothing rough metal edges','Cleaning under nails']],
+  ['Fish scaler',1,'Scaler with a hook disgorger and a ruler',['Scaling fish','Removing a hook from a fish (forked tip)','Measuring with the ruler']],
+  ['Reamer',0,'Punch and sewing awl, with a sewing eye',['Making holes in leather, fabric or wood','Enlarging holes','Sewing heavy thread through canvas']],
+  ['Pliers',1,'Spring-opened, with a wire cutter inside',['Gripping','Cutting wire','Crimping wire']],
+  ['Pen',1,'Pressurized ballpoint, slides out of the handle',['Writing at any angle']],
+  ['Corkscrew',0,'Spiral worm, folds from the back',['Pulling corks from wine bottles','Loosening knots']],
+  ['Phillips screwdriver',0,'Cross tip, folds out from the back',['Tightening Phillips-head screws','Loosening Phillips-head screws']],
+  ['Chisel',0,'Flat chisel tip',['Carving or cutting wood','Scraping paint or glue']],
+  ['Multipurpose hook',0,'Open hook on a flat bar',['Carrying heavy shopping bags','Rated to about 200 lb']],
+  ['Magnifying glass',0,'About 8x lens in a metal frame',['Reading fine print','Finding splinters']],
+  ['Tweezers',0,'Slides out of the handle',['Picking up tiny items','Removing splinters']],
+  ['Toothpick',0,'Slides out of the handle',['Removing food from between teeth']],
+  ['Pin',0,'Stainless pin, slides out of the handle',['Pressing small reset buttons','Removing splinters']],
+  ['Key ring',0,'Split ring on the end of the knife',['Attaching to keys','Attaching to a lanyard']]
+];
+const MIC={
+  'Phillips screwdriver':`<path d="M9 20H30L36.5 21.6Q41 23 41 24Q41 25 36.5 26.4L30 28H9Q6 28 6 25V23Q6 20 9 20Z" fill="${CREAM}"/><path d="M33 24H40M36.5 22.2V25.8" stroke="${CARD}" stroke-width="1.2" stroke-linecap="round"/>`+PV(9.5,24),
+  'Multipurpose hook':`<path d="M9 20H27Q30 20 30 23V25Q30 28 27 28H9Q6 28 6 25V23Q6 20 9 20Z" fill="${CREAM}"/><path d="M28 24Q40 23.4 40.4 30.4Q40.6 36.6 34.6 36.6Q30.6 36.6 30.4 33" stroke="${CREAM}" stroke-width="4.6" fill="none" stroke-linecap="round"/>`+PV(9.5,24),
+  'Magnifying glass':`<path d="M9 21H19Q21 21 21 23V25Q21 27 19 27H9Q6 27 6 24.5V23.5Q6 21 9 21Z" fill="${CREAM}"/><circle cx="31" cy="24" r="9.4" fill="${CARD}" stroke="${CREAM}" stroke-width="3.6"/><path d="M26.4 21.6Q28 18.6 31.4 18.6" stroke="${CREAM}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`+PV(9.5,24),
+  'Fish scaler':`<path d="M14 18H74L86 20Q90.5 21 90.5 24Q90.5 27 86 28L74 30H14Q8 30 8 24Q8 18 14 18Z" fill="${CREAM}"/><path d="M84 24H91" stroke="${CARD}" stroke-width="2.6" stroke-linecap="round"/>`
+    +`<path d="${[...Array(9)].map((_,i)=>`M${40+i*4} 18L${42+i*4} 21L${44+i*4} 18`).join('')}" fill="${CARD}"/><path d="${[...Array(8)].map((_,i)=>`M${18+i*3} 30V${i%2?28.4:27}`).join('')}" stroke="${CARD}" stroke-width=".8" stroke-linecap="round"/>`+PV(14,24),
+  'Pliers':`<path d="M14 17.6H44L60 19.6L87 22Q89.6 23 87 24L58 24L44 23H14Q8 23 8 20.3Q8 17.6 14 17.6Z" fill="${CREAM}"/><path d="M14 30.4H44L60 28.4L87 26Q89.6 25 87 24L58 24L44 25H14Q8 25 8 27.7Q8 30.4 14 30.4Z" fill="${CREAM}"/>`
+    +`<path d="M66 22.2V25.8M70 22.4V25.6M74 22.6V25.4M78 22.8V25.2" stroke="${CARD}" stroke-width=".8" stroke-linecap="round"/><path d="M55 24L60.6 21.6L60.6 26.4Z" fill="${CARD}"/><circle cx="50" cy="24" r="2.6" fill="${CARD}"/><circle cx="50" cy="24" r="1" fill="${CREAM}"/>`,
+  'Chisel':`<path d="M9 20H34L41.6 21.4Q43 21.8 43 23V25Q43 26.2 41.6 26.6L34 28H9Q6 28 6 25V23Q6 20 9 20Z" fill="${CREAM}"/><path d="M36 21V27M14 24H30" stroke="${CARD}" stroke-width="1.1" stroke-linecap="round"/>`+PV(9.5,24),
+  'Pen':`<path d="M14 19.4H72L84 22.4Q88.6 24 84 25.6L72 28.6H14Q8 28.6 8 24Q8 19.4 14 19.4Z" fill="${CREAM}"/><path d="M72 19.6V28.4M20 19.6V28.4" stroke="${CARD}" stroke-width="1" stroke-linecap="round"/><path d="M26 22H58" stroke="${CARD}" stroke-width="1.4" stroke-linecap="round"/><circle cx="87.6" cy="24" r="1.2" fill="${CARD}"/>`,
+  'Pin':`<circle cx="10.5" cy="24" r="4.4" fill="${CREAM}"/><path d="M14 23H38L43 24L38 25H14Z" fill="${CREAM}"/>`,
+  'Blade, large':`<path d="M14 15H68Q83 15 91.5 21.5Q93 23 91.5 24.5Q80 34 59 34H14Q8 34 8 28V21Q8 15 14 15Z" fill="${CREAM}"/>`
+    +`<path d="M17 30H57Q75 30 88 23" ${D}/><path d="M29 17.6Q25.6 21 29 24.4" ${D}/>`+PV(14,24.5),
+  'Blade, small':`<path d="M20 18H60Q72 18 79.5 22.5Q81 24 79.5 25.3Q70 31.5 55 31.5H20Q14 31.5 14 26V23.5Q14 18 20 18Z" fill="${CREAM}"/>`
+    +`<path d="M22 28.5H54Q67 28.5 76.5 23.8" ${D}/><path d="M32 20.4Q29.2 23.2 32 26" ${D}/>`+PV(19.5,25),
+  'Wood saw':`<path d="M14 15H85Q90 15 90 20V24.5L86 28${TEETH(14,84,28,5)}L14 28Q8 28 8 22V21Q8 15 14 15Z" fill="${CREAM}"/>`
+    +`<path d="M18 19.5H84" ${D}/>`+PV(14,21.5),
+  'Scissors':`<svg x="4" y="4" width="88" height="40" viewBox="196 1030 952 430" preserveAspectRatio="xMidYMid meet"><g transform="translate(812 1245) rotate(24) scale(1) translate(-786 -968)"><path d="M570 872L790 928L1030 1029Q1036 1033 1030 1039Q988 1053 932 1047Q868 1040 820 1004Q790 984 772 958L575 906Q555 898 558 884Q562 872 570 872Z" fill="${CREAM}"/><path d="M812 948L1016 1033" stroke="${CARD}" stroke-width="6" stroke-linecap="round"/><circle cx="786" cy="968" r="16" fill="${CARD}"/><path d="M773 932L768 957M800 932L795 958" stroke="${CARD}" stroke-width="7" stroke-linecap="round"/></g><path d="M648.61 1124.32L650.15 1129.69L651.9 1135.14L653.84 1140.54L655.96 1145.89L658.25 1151.19L660.73 1156.43L663.39 1161.63L666.22 1166.77L669.24 1171.87L672.43 1176.91L675.8 1181.9L679.35 1186.83L683.07 1191.72L686.96 1196.55L691.04 1201.33L695.28 1206.05L699.7 1210.73L704.3 1215.35L709.07 1219.92L714.01 1224.44L719.12 1228.9L724.41 1233.32L729.87 1237.68L732.5 1235.92L737.19 1227.12L731.02 1225.26L724.73 1223.66L718.33 1222.32L711.81 1221.24L705.19 1220.4L698.45 1219.81L691.65 1219.01L684.71 1218.34L677.62 1217.89L670.37 1217.68L662.96 1217.71L655.39 1217.97L647.67 1218.46L639.79 1219.19L631.76 1220.14L623.56 1221.33L615.21 1222.76L606.7 1224.41L598.04 1226.29L589.22 1228.41L580.23 1230.76L571.1 1233.34L561.83 1236.14A3.38 3.38 0 0 0 563.78 1242.6L572.99 1239.82L582.01 1237.27L590.86 1234.96L599.54 1232.87L608.07 1231.02L616.42 1229.4L624.61 1228L632.64 1226.84L640.5 1225.9L648.2 1225.19L655.72 1224.71L663.09 1224.46L670.28 1224.43L677.31 1224.64L684.18 1225.06L690.87 1225.72L697.39 1226.71L703.64 1228.38L709.69 1230.26L715.52 1232.35L721.14 1234.65L726.55 1237.16L731.75 1239.86L747.5 1236.08L739.11 1225.87L733.9 1221.7L728.86 1217.5L724 1213.25L719.32 1208.97L714.81 1204.64L710.47 1200.28L706.31 1195.88L702.32 1191.45L698.51 1186.97L694.87 1182.46L691.4 1177.91L688.11 1173.32L684.98 1168.7L682.03 1164.03L679.25 1159.33L676.64 1154.59L674.19 1149.81L671.92 1145L669.81 1140.14L667.87 1135.24L666.1 1130.31L664.5 1125.33L663.03 1120.19A7.5 7.5 0 0 0 648.61 1124.32Z" fill="none" stroke="${CARD}" stroke-width="12" stroke-linejoin="round"/><path d="M648.61 1124.32L650.15 1129.69L651.9 1135.14L653.84 1140.54L655.96 1145.89L658.25 1151.19L660.73 1156.43L663.39 1161.63L666.22 1166.77L669.24 1171.87L672.43 1176.91L675.8 1181.9L679.35 1186.83L683.07 1191.72L686.96 1196.55L691.04 1201.33L695.28 1206.05L699.7 1210.73L704.3 1215.35L709.07 1219.92L714.01 1224.44L719.12 1228.9L724.41 1233.32L729.87 1237.68L732.5 1235.92L737.19 1227.12L731.02 1225.26L724.73 1223.66L718.33 1222.32L711.81 1221.24L705.19 1220.4L698.45 1219.81L691.65 1219.01L684.71 1218.34L677.62 1217.89L670.37 1217.68L662.96 1217.71L655.39 1217.97L647.67 1218.46L639.79 1219.19L631.76 1220.14L623.56 1221.33L615.21 1222.76L606.7 1224.41L598.04 1226.29L589.22 1228.41L580.23 1230.76L571.1 1233.34L561.83 1236.14A3.38 3.38 0 0 0 563.78 1242.6L572.99 1239.82L582.01 1237.27L590.86 1234.96L599.54 1232.87L608.07 1231.02L616.42 1229.4L624.61 1228L632.64 1226.84L640.5 1225.9L648.2 1225.19L655.72 1224.71L663.09 1224.46L670.28 1224.43L677.31 1224.64L684.18 1225.06L690.87 1225.72L697.39 1226.71L703.64 1228.38L709.69 1230.26L715.52 1232.35L721.14 1234.65L726.55 1237.16L731.75 1239.86L747.5 1236.08L739.11 1225.87L733.9 1221.7L728.86 1217.5L724 1213.25L719.32 1208.97L714.81 1204.64L710.47 1200.28L706.31 1195.88L702.32 1191.45L698.51 1186.97L694.87 1182.46L691.4 1177.91L688.11 1173.32L684.98 1168.7L682.03 1164.03L679.25 1159.33L676.64 1154.59L674.19 1149.81L671.92 1145L669.81 1140.14L667.87 1135.24L666.1 1130.31L664.5 1125.33L663.03 1120.19A7.5 7.5 0 0 0 648.61 1124.32Z" fill="${CREAM}"/><g fill="none" stroke="${CARD}" stroke-width="22" stroke-linejoin="round"><path d="M440 1232Q488 1247 524 1247H770L785 1195Q800 1192 850 1203Q992 1206 1084 1250Q1090 1256 1084 1262L840 1292L775 1290V1280H524Q488 1280 440 1296Z"/><ellipse cx="338" cy="1288" rx="136" ry="98"/></g><g fill="${CREAM}"><path d="M440 1232Q488 1247 524 1247H770L785 1195Q800 1192 850 1203Q992 1206 1084 1250Q1090 1256 1084 1262L840 1292L775 1290V1280H524Q488 1280 440 1296Z"/><ellipse cx="338" cy="1288" rx="136" ry="98"/></g><ellipse cx="338" cy="1288" rx="88" ry="54" fill="${CARD}"/><path d="M866 1274L1066 1256" stroke="${CARD}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="812" cy="1245" r="22" fill="${CARD}"/><circle cx="812" cy="1245" r="9" fill="${CREAM}"/></svg>`,   /* built from your sketch: ring end + fixed blade, moving blade with lever, one-piece spring */
+  'Nail file':`<path d="M14 19H80L90.5 23Q92 24 90.5 25L80 29H14Q8 29 8 24Q8 19 14 19Z" fill="${CREAM}"/>`
+    +`<path d="M83 24H90" stroke="${CARD}" stroke-width="1.5" stroke-linecap="round"/>`
+    +`<path d="${[...Array(12)].map((_,i)=>`M${22+i*4.6} 20.8L${26+i*4.6} 27.2M${26+i*4.6} 20.8L${22+i*4.6} 27.2`).join('')}" stroke="${CARD}" stroke-width=".7" stroke-linecap="round" opacity=".7"/>`+PV(14,24),
+  'Can opener':`<path d="M9 20H39Q42 20 42 22.2V23.6Q42 24.6 41 24.6H38.6L37.6 26Q37 27 37.6 28.2L39.6 32.4Q40.2 33.8 38.8 33.4Q35.4 32.2 33.6 29.4Q32.6 28 31 28H9Q6 28 6 25V23Q6 20 9 20Z" fill="${CREAM}"/>`
+    +`<path d="M12 24H31" ${D}/>`+PV(9.5,24),
+  'Bottle opener':`<path d="M9 19.5H31Q33 19.5 34 18L36 15.2Q36.8 14 38 14.8L39 16Q39.6 17 39 18L38.2 19.5H41.5Q43.5 19.5 43.5 21.5V26.5Q43.5 28.5 41.5 28.5H28.5L26.8 26L25.1 28.5H9Q6 28.5 6 25.5V22.5Q6 19.5 9 19.5Z" fill="${CREAM}"/>`
+    +`<rect x="32.4" y="19.9" width="5.4" height="2.6" rx="1.3" fill="${CARD}"/><path d="M12 24H23M41 21.8V26.2" ${D}/>`+PV(9.5,24),
+  'Reamer':`<path d="M9 20H22L40.5 23Q43 24 40.5 25L22 28H9Q6 28 6 25V23Q6 20 9 20Z" fill="${CREAM}"/>`
+    +`<ellipse cx="33" cy="24" rx="2.4" ry="1" fill="${CARD}"/><path d="M14 24H27" ${D}/>`+PV(9.5,24),
+  'Corkscrew':`<path d="M9 20.5H16Q19 20.5 19 23V25Q19 27.5 16 27.5H9Q6 27.5 6 25V23Q6 20.5 9 20.5Z" fill="${CREAM}"/>`
+    +`<path d="M19 24Q22 17 25 24Q28 31 31 24Q34 17 37 24Q39.5 30 42.5 25" stroke="${CREAM}" stroke-width="3" fill="none" stroke-linecap="round"/>`+PV(9.5,24),
+  'Tweezers':`<path d="M8 21H12L41.5 18.6Q43.5 18.6 43 20L14 24L43 28Q43.5 29.4 41.5 29.4L12 27H8Q6 27 6 25V23Q6 21 8 21Z" fill="${CREAM}"/>`
+    +`<path d="M9 22.4V25.6M11.5 22.2V25.8M14 22.4V25.6" ${D}/>`,
+  'Toothpick':`<path d="M8 20.5H13Q15 20.5 15 22.5V25.5Q15 27.5 13 27.5H8Q6 27.5 6 25.5V22.5Q6 20.5 8 20.5Z" fill="${CREAM}"/>`
+    +`<path d="M15 22.6H38L42.5 23.6Q43.5 24 42.5 24.4L38 25.4H15Z" fill="${CREAM}"/><path d="M8.5 22.5V25.5" ${D}/>`,
+  'Key ring':`<circle cx="24" cy="24" r="13" fill="none" stroke="${CREAM}" stroke-width="5.6"/>`
+    +`<path d="M24 11A13 13 0 1 1 11.6 20" fill="none" stroke="${CARD}" stroke-width="1" stroke-linecap="round"/>`
+    +`<path d="M11.6 20L9.4 18.6" stroke="${CARD}" stroke-width="1" stroke-linecap="round"/>`
+};
+const NAMES=TOOLSET.map(t=>t[0]), WIDE=Object.fromEntries(TOOLSET.map(t=>[t[0],!!t[1]])), USES=Object.fromEntries(TOOLSET.map(t=>[t[0],[t[2],...t[3]]]));
+function card(name,x,y,w,h,o){ const md=Math.min(w,h), p=md*.08, wide=WIDE[name];
+  return `<g opacity="${n2(o)}"><rect x="${n2(x+2)}" y="${n2(y+2)}" width="${n2(w)}" height="${n2(h)}" rx="${n2(md*.14)}" fill="#000" opacity=".3"/>`
+  +`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" rx="${n2(md*.14)}" fill="${CARD}" stroke="${CREAM}" stroke-width="3"/>`
+  +`<svg x="${n2(x+p)}" y="${n2(y+p)}" width="${n2(w-2*p)}" height="${n2(h-2*p)}" viewBox="${wide?'4 4 88 40':'4 4 40 40'}" preserveAspectRatio="xMidYMid meet">${wide||name==='Key ring'?MIC[name]:`<g transform="translate(24 24) rotate(-38) scale(1.02) translate(-24.5 -24.5)">${MIC[name]}</g>`}</svg></g>`; }
+
+/* ---- the whole thing at a moment t: 0 closed … 1 open ---- */
+const KX=200, KY=262, KS=1;
+/* ---- bodies: each closes up its own way and opens its own way into the square ---- */
+let BODY='swiss', LIST=[];
+const DK='#3a3f46', DK2='#2b2f35'; let WCID=0;
+const C1=[10,10,380,420];
+const WOOD='#8a5a33', WOODDK='#6e4426', WOODLT='#a3734a';
+/* a soft rise-hold-fall over u 0..1, with no sudden starts or stops */
+const bell=(u,a=.42)=>sm(cl(u/a))*(1-sm(cl((u-(1-a))/a)));
+const BODIES={
+  /* red scales: the tools swing out and fold back, then the handle stretches into the square; the shield becomes a watermark */
+  swiss:{b0:[78,232,244,60], rad0:30, rad1:22, pre:.4, inner:c=>[c[0]+8,c[1]+8,c[2]-16,c[3]-16], draw(t,opening,grow,r,rad){
+    const fan=opening?bell(t/.4):0; let s='';
+    if(fan>0.001) s+=knife(fan,KX,KY,KS,1);
+    s+=`<rect x="${n2(r[0]-6)}" y="${n2(r[1]-3)}" width="${n2(r[2]+12)}" height="${n2(r[3]+6)}" rx="${n2(rad+3)}" fill="${P.edge}"/>`
+      +`<rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" fill="${P.m}"/>`
+      +`<rect x="${n2(r[0]+14)}" y="${n2(r[1]+5)}" width="${n2(Math.max(0,r[2]-28))}" height="8" rx="4" fill="${P.ml}" opacity="${n2(.55*(1-grow))}"/>`
+      +`<rect x="${n2(r[0]+14)}" y="${n2(r[1]+r[3]-14)}" width="${n2(Math.max(0,r[2]-28))}" height="6" rx="3" fill="${P.md}" opacity="${n2(.6*(1-grow))}"/>`;
+    const rv=1-grow; if(rv>0) s+=`<circle cx="${n2(r[0]+40*rv+20*grow)}" cy="${n2(r[1]+r[3]/2)}" r="5" fill="${P.riv}" opacity="${n2(rv)}"/><circle cx="${n2(r[0]+r[2]-40*rv-20*grow)}" cy="${n2(r[1]+r[3]/2)}" r="5" fill="${P.riv}" opacity="${n2(rv)}"/>`;
+    const sx=r[0]+r[2]/2, sy=r[1]+r[3]/2, ssc=lerp(1,6,grow);
+    s+=`<g transform="translate(${n2(sx)} ${n2(sy)}) scale(${n2(ssc)})"><path d="M-14 -14H14V2Q14 12 0 18Q-14 12 -14 2Z" fill="${P.emb}" opacity="${n2(lerp(1,.1,grow))}"/>`
+      +`<path d="M-3 -9H3V-5H7V1H3V5H-3V1H-7V-5H-3Z" fill="${P.m}" opacity="${n2(1-sm(cl(grow*2)))}"/></g>`;
+    s+=`<rect x="${n2(r[0]+6)}" y="${n2(r[1]+6)}" width="${n2(r[2]-12)}" height="${n2(r[3]-12)}" rx="${n2(Math.max(2,rad-5))}" fill="none" stroke="${P.md}" stroke-width="3" opacity="${n2(sm(cl((grow-.2)/.6)))}"/>`;
+    return s; }},
+  /* two slotted rails: they swing apart like a butterfly on the end pivot and back, then pull apart to become the top and
+     bottom of the open frame. The slots ride with the rails and stay evenly spaced from the middle as the rails lengthen */
+  slotted:{b0:[62,233,276,58], rad0:18, rad1:20, pre:.42, inner:c=>[c[0]+4,c[1]+21,c[2]-8,c[3]-42], draw(t,opening,grow,r,rad){
+    const sw=opening?bell(t/.42)*24:0, rh=lerp(24,18,grow), px=r[0]+r[2]-22*(1-grow)-6*grow, py=r[1]+r[3]/2, ow=sm(cl(sw/14));
+    let s='';
+    /* the dark core stays put; only the rails swing off it */
+    s+=`<rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" fill="${P.core}"/>`;
+    if(ow>.001) s+=`<rect x="${n2(r[0]+18)}" y="${n2(py-5)}" width="${n2(r[2]-50)}" height="10" rx="5" fill="${P.t}" opacity="${n2(ow)}"/>`;
+    const x0=r[0]+24, x1=r[0]+r[2]-46*(1-grow)-20, ax=r[0]+r[2]/2-14*(1-grow);
+    const rail=(y,ang)=>{ let o=`<g transform="rotate(${n2(ang)} ${n2(px)} ${n2(py)})"><rect x="${n2(r[0]+4)}" y="${n2(y)}" width="${n2(r[2]-8)}" height="${n2(rh)}" rx="${n2(rh/2)}" fill="${P.rail}"/>`;
+      for(let k=-9;k<9;k++){ const sx=ax+k*24+4, a=sm(cl(Math.min(sx-x0,x1-(sx+16))/10)); if(a<=0) continue;
+        o+=`<rect x="${n2(sx)}" y="${n2(y+rh*.25)}" width="16" height="${n2(rh*.5)}" rx="${n2(rh*.25)}" fill="${P.slot}" opacity="${n2(a)}"/>`; }
+      return o+`</g>`; };
+    s+=rail(r[1]+3,sw)+rail(r[1]+r[3]-3-rh,-sw);
+    s+=`<circle cx="${n2(px)}" cy="${n2(py)}" r="${n2(9*(1-grow))}" fill="${P.piv}"/><circle cx="${n2(px)}" cy="${n2(py)}" r="${n2(3.5*(1-grow))}" fill="${P.slot}"/>`;
+    return s; }},
+  /* wood between metal bolsters: three blade backs rise from the top edge and sink back, then the wood spreads into the
+     square with the bolsters as its sides. The grain is fixed to the middle, so it opens out instead of being redrawn */
+  wood:{b0:[76,232,248,60], rad0:28, rad1:24, pre:.4, inner:c=>[c[0]+26,c[1]+3,c[2]-52,c[3]-6], draw(t,opening,grow,r,rad){
+    let s=''; const bw=lerp(34,26,grow), cx=r[0]+r[2]/2, cy=r[1]+r[3]/2;
+    if(opening){ const up=bell(t/.4); if(up>.001) [0,1,2].forEach(k=>{ const x=r[0]+r[2]*(.32+k*.18), h=24*up*(1-k*.15);
+      s+=`<path d="M${n2(x-12)} ${n2(r[1]+8)}V${n2(r[1]-h+6)}Q${n2(x-12)} ${n2(r[1]-h)} ${n2(x-4)} ${n2(r[1]-h)}H${n2(x+6)}Q${n2(x+14)} ${n2(r[1]-h+2)} ${n2(x+14)} ${n2(r[1]-h+10)}V${n2(r[1]+8)}Z" fill="${ST}"/>`; }); }
+    let body=`<rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" fill="${P.m}"/>`;
+    for(let k=-24;k<24;k++){ const y=cy+(k+.5)*10, a=sm(cl(Math.min(y-r[1]-5,r[1]+r[3]-5-y)/8)); if(a<=0) continue; const w=((k%3)+3)%3-1;
+      body+=`<path d="M${n2(r[0]+bw)} ${n2(y)}C${n2(cx-r[2]*.2)} ${n2(y-4*w-2)} ${n2(cx+r[2]*.15)} ${n2(y+4*w+2)} ${n2(r[0]+r[2]-bw)} ${n2(y+w)}" stroke="${P.grain}" stroke-width="2" fill="none" opacity="${n2(.6*a)}"/>`; }
+    body+=`<rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(bw)}" height="${n2(r[3])}" fill="${P.bol}"/><rect x="${n2(r[0]+r[2]-bw)}" y="${n2(r[1])}" width="${n2(bw)}" height="${n2(r[3])}" fill="${P.bol}"/>`
+      +`<path d="M${n2(r[0]+bw)} ${n2(r[1])}V${n2(r[1]+r[3])}M${n2(r[0]+r[2]-bw)} ${n2(r[1])}V${n2(r[1]+r[3])}" stroke="${P.td}" stroke-width="2"/>`;
+    const wid='wc'+(++WCID);
+    s+=`<defs><clipPath id="mt${wid}"><rect x="${n2(r[0]+3)}" y="${n2(r[1]+3)}" width="${n2(r[2]-6)}" height="${n2(r[3]-6)}" rx="${n2(rad-2)}"/></clipPath></defs>`
+      +`<rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" fill="${P.td}"/><g clip-path="url(#mt${wid})">${body}</g>`;
+    const cs=lerp(1,5,grow);
+    s+=`<g transform="translate(${n2(cx)} ${n2(cy)}) scale(${n2(cs)})" opacity="${n2(lerp(1,.14,grow))}"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="${P.bol}"/><path d="M-2.4 -8H2.4V-2.4H8V2.4H2.4V8H-2.4V2.4H-8V-2.4H-2.4Z" fill="${RED}"/></g>`;
+    return s; }},
+  /* carbon fibre: the scale splits along the middle and the halves slide apart, each carrying its own weave and screws,
+     showing the steel tools; it closes up, then the weave opens out from the middle into the square, a screw in each corner */
+  carbon:{b0:[72,236,256,50], rad0:14, rad1:18, pre:.42, inner:c=>[c[0]+22,c[1]+22,c[2]-44,c[3]-44], draw(t,opening,grow,r,rad){
+    const sp=opening?bell(t/.42)*12:0, cx=r[0]+r[2]/2, cy=r[1]+r[3]/2, id='mt'+(++WCID); let s='';
+    s+=`<defs><pattern id="cw${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="translate(${n2(cx)} ${n2(cy)})"><rect width="10" height="10" fill="${P.md}"/><rect width="5" height="5" fill="${P.m}"/><rect x="5" y="5" width="5" height="5" fill="${P.m}"/></pattern>`
+      +`<clipPath id="ct${id}"><rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" clip-path="url(#cth${id})"/></clipPath><clipPath id="cth${id}"><rect x="${n2(r[0]-2)}" y="${n2(r[1]-2)}" width="${n2(r[2]+4)}" height="${n2(cy-r[1]+2)}"/></clipPath><clipPath id="cb${id}"><rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" clip-path="url(#cbh${id})"/></clipPath><clipPath id="cbh${id}"><rect x="${n2(r[0]-2)}" y="${n2(cy-1.5)}" width="${n2(r[2]+4)}" height="${n2(r[1]+r[3]-cy+3.5)}"/></clipPath></defs>`;
+    if(sp>.05) s+=`<rect x="${n2(r[0]+16)}" y="${n2(cy-sp)}" width="${n2(r[2]-32)}" height="${n2(sp*2)}" fill="${ST}"/>`+[0,1,2,3].map(k=>`<rect x="${n2(r[0]+30+k*52)}" y="${n2(cy-sp+2)}" width="40" height="${n2(Math.max(0,sp*2-4))}" rx="2" fill="${SDK}"/>`).join('');
+    const turn=opening?sm(cl(t/.42))*360:0, m=lerp(14,16,grow), sr=lerp(3.4,5,grow);
+    const screw=(x,y)=>`<g transform="rotate(${n2(turn)} ${n2(x)} ${n2(y)})"><circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(sr)}" fill="${P.scr}"/><path d="M${n2(x-sr*.6)} ${n2(y)}H${n2(x+sr*.6)}" stroke="${mix(P.scr,'#000000',.5)}" stroke-width="1.4"/></g>`;
+    /* each half has its own bevelled edge at the split, so the two halves read apart even when closed */
+    const so=1-sm(cl(grow/.6));
+    const edge=top=>so<=0?'':`<rect x="${n2(r[0])}" y="${n2(top?cy-3:cy)}" width="${n2(r[2])}" height="3" fill="${P.sk}" opacity="${n2(so)}"/>`
+      +`<rect x="${n2(r[0])}" y="${n2(top?cy-4.2:cy+3)}" width="${n2(r[2])}" height="1.2" fill="${P.ml}" opacity="${n2(.55*so)}"/>`;
+    const half=(dy,clip,ys,top)=>`<g transform="translate(0 ${n2(dy)})"><g clip-path="url(#${clip}${id})"><rect x="${n2(r[0])}" y="${n2(r[1])}" width="${n2(r[2])}" height="${n2(r[3])}" rx="${n2(rad)}" fill="url(#cw${id})"/>${edge(top)}</g>${screw(r[0]+m,ys)}${screw(r[0]+r[2]-m,ys)}</g>`;
+    s+=half(-sp,'ct',r[1]+m,1)+half(sp,'cb',r[1]+r[3]-m,0);
+    return s; }}
+};
+function draw(t,opening=true){ const NAMES=LIST;
+  const BD=BODIES[BODY], grow=ease(cl((t-BD.pre)/(1-BD.pre)));
+  const b0=BD.b0, c1=C1, r=b0.map((v,i)=>lerp(v,c1[i],grow)), rad=lerp(BD.rad0,BD.rad1,grow);
+  let s=BD.draw(t,opening,grow,r,rad);
+  /* the cards land in a 4-column grid once it's open: long tools take two cells */
+  const gap=8, M=12, IN=BD.inner(c1);
+  let cols=5, SLOTS=[], ROWS=1, cell=0;
+  for(let C=2;C<=5;C++){ const SL=[]; let R=0,rr=0,c=0; for(const nm of NAMES){ const sp=WIDE[nm]?2:1; if(c+sp>C){ rr++; c=0; } SL.push([c,rr,sp]); R=rr+1; c+=sp; if(c>=C){ rr++; c=0; } }
+    R=Math.max(1,R); const ce=Math.min(92,(IN[2]-M*2-gap*(C-1))/C,(IN[3]-M*2-gap*(R-1))/R); if(ce>cell+.5){ cell=ce; cols=C; SLOTS=SL; ROWS=R; } }
+  const gw=cols*cell+(cols-1)*gap, gh=ROWS*cell+(ROWS-1)*gap, left=IN[0]+(IN[2]-gw)/2, top=IN[1]+(IN[3]-gh)/2;
+  if(!NAMES.length) s+=`<text x="200" y="${n2(c1[1]+c1[3]/2)}" text-anchor="middle" opacity="${n2(sm(cl((grow-.6)/.4)))}" style="font:700 16px Arial,sans-serif;fill:${CREAM}">No tools yet · tap Build</text>`;
+  /* tap a tool: the others fade, it lifts to the top, and cards say what it is and what it's for */
+  const fo=SEL>=0?sm(cl(sT/.35)):0, fl=SEL>=0?ease(cl((sT-.25)/.5)):0, info=SEL>=0?sm(cl((sT-.7)/.3)):0;
+  const m=8, X0=IN[0]+M-m, Y0=IN[1]+M-m, Wq=IN[2]-2*(M-m), Hq=IN[3]-2*(M-m);
+  const wideSel=false, side=(Wq-3*m)/2;   /* every tool lifts into a square card, wide ones too, like items in other containers */
+  const big=wideSel?[X0+m,Y0+m,Wq-2*m,(Wq-2*m)*.42]:[X0+m,Y0+m,side,side];
+  POS=[]; let selCard='';
+  /* closing, like the other containers: the cards stay in place inside the shrinking square, shrinking with it, and fade out over its first part */
+  const riding=grow<1, us=Math.min(r[2]/c1[2],r[3]/c1[3]);
+  if(riding) s+=`<g transform="translate(${n2(r[0]+r[2]/2)} ${n2(r[1]+r[3]/2)}) scale(${n2(us)}) translate(${-(c1[0]+c1[2]/2)} ${-(c1[1]+c1[3]/2)})">`;
+  NAMES.forEach((nm,i)=>{ const q=sm(cl((grow-.5)/.5*1.35-i/Math.max(1,NAMES.length-1)*.35)); if(q<=0) return; const [cc,rr,sp]=SLOTS[i];
+    const cx=left+cc*(cell+gap), cy=top+rr*(cell+gap), W0=sp*cell+(sp-1)*gap, sc=lerp(.82,1,q), w=W0*sc, h=cell*sc, x=cx+(W0-w)/2, y=cy+(cell-h)/2; POS[i]=[x,y,w,h];
+    if(i===SEL){ selCard=card(nm,lerp(x,big[0],fl),lerp(y,big[1],fl),lerp(w,big[2],fl),lerp(h,big[3],fl),q); return; }
+    s+=card(nm,x,y,w,h,q*(1-fo)); });
+  if(SEL>=0){ const nm=NAMES[SEL], U=USES[nm], ic=(x,y,w,h)=>`<rect x="${n2(x+2)}" y="${n2(y+2)}" width="${n2(w)}" height="${n2(h)}" rx="12" fill="#000" opacity=".3"/><rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" rx="12" fill="${CREAM}" stroke="${P.ad}" stroke-width="3"/>`;
+    const T=(x,y,t,st)=>`<text x="${n2(x)}" y="${n2(y)}" style="${st}">${t}</text>`;
+    let nb, tb, ub;
+    if(wideSel){ const y1=big[1]+big[3]+m, hh=66, wn=(Wq-3*m)*.64; nb=[X0+m,y1,wn,hh]; tb=[X0+2*m+wn,y1,Wq-3*m-wn,hh]; ub=[X0+m,y1+hh+m,Wq-2*m,Y0+Hq-m-(y1+hh+m)]; }
+    else { const xr=X0+2*m+side, rw=Wq-3*m-side, rh=(side-m)/2; nb=[xr,Y0+m,rw,rh]; tb=[xr,Y0+2*m+rh,rw,rh]; const yb=Y0+2*m+side; ub=[X0+m,yb,Wq-2*m,Y0+Hq-m-yb]; }
+    const nl=wrap(U[0],Math.floor((nb[2]-24)/6.6)).slice(0,2);
+    s+=`<g opacity="${n2(info)}">`+ic(...nb)+T(nb[0]+12,nb[1]+nb[3]/2-(nl.length>1?12:6),nm,'font:800 17px Arial,sans-serif;fill:#2b2620')
+      +nl.map((ln,k)=>T(nb[0]+12,nb[1]+nb[3]/2+(nl.length>1?8:14)+k*15,ln,'font:600 12px Arial,sans-serif;fill:#8a8378')).join('')
+      +ic(...tb)+`<text x="${n2(tb[0]+tb[2]/2)}" y="${n2(tb[1]+tb[3]/2+5)}" text-anchor="middle" style="font:700 13px Arial,sans-serif;fill:#2b2620">Tap to go back</text>`
+      +ic(...ub)+T(ub[0]+16,ub[1]+28,'USES',`font:800 13px Arial,sans-serif;letter-spacing:.08em;fill:${P.a}`)
+      +(()=>{ let yy=ub[1]+54, o=''; for(const u of U.slice(1)){ const L=wrap(u,Math.floor((ub[2]-50)/8)); o+=`<circle cx="${n2(ub[0]+22)}" cy="${n2(yy)}" r="4" fill="${P.a}"/>`+L.map((ln,j)=>T(ub[0]+36,yy+5+j*18,ln,'font:600 15px Arial,sans-serif;fill:#2b2620')).join(''); yy+=L.length*18+14; } return o; })()
+      +`</g>`; }
+  if(riding) s+='</g>';
+  s+=selCard;
+  return s; }
+let SEL=-1, sT=0, sDir=0, POS=[];
+const wrap=(t,n)=>t.split(' ').reduce((L,w)=>{ const l=L[L.length-1]; if(l&&(l+' '+w).length<=n) L[L.length-1]=l+' '+w; else L.push(w); return L; },[]);
+/* ---- the build: which body, its colours, and which tools it holds ---- */
+const BODY_INFO={
+  swiss:{name:'Swiss pocket knife', short:'Swiss', colors:[['Red','#b3262b'],['Black','#2e2f33'],['Navy','#26426e'],['Forest','#2f5d3a'],['Orange','#d0661f'],['Purple','#5b3a7a'],['Pink','#c9567e'],['Alox','#a9adb3']]},
+  slotted:{name:'Slotted plier tool', short:'Slotted', colors:[['Steel','#9a9ea5'],['Graphite','#3a3f46'],['Black','#202226'],['Olive','#4f5536'],['Coyote','#8a7350'],['Blue','#2b4a6e'],['Red','#7e2a2a']]},
+  wood:{name:'Wood scales with bolsters', short:'Wood', colors:[['Cherry','#8a5a33'],['Walnut','#6b4226'],['Oak','#a87a4a'],['Olive wood','#b39a63'],['Rosewood','#5a2e26'],['Ebony','#2e2620']]},
+  carbon:{name:'Carbon fibre slim tool', short:'Carbon', colors:[['Black','#3a3f46'],['Blue','#2f4a72'],['Red','#6e2a2e'],['Green','#2e5a46'],['Gold','#6b5a2e']]}
+};
+const TRIMS=[['Steel','#c9ccd1'],['Black','#55595f'],['Brass','#c9a24a'],['Bronze','#9a6b3e'],['Blue','#5b86b8']];
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mix=(a,b,t)=>'#'+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const lum=h=>{ const [r,g,b]=hx(h); return (.299*r+.587*g+.114*b)/255; };
+let P={};
+/* keep a part apart from what it sits on: nudge it lighter or darker until the two read as different */
+function sep(f,b,d){ const lb=lum(b), up=lum(f)>=lb; for(const dirn of up?[1,0]:[0,1]){ for(let k=0;k<=1.001;k+=.05){ const c=mix(f,dirn?'#ffffff':'#000000',k); if(Math.abs(lum(c)-lb)>=d) return c; } } return f; }
+function setPal(m,t){ const a=lum(m)>.45?mix(m,'#000000',.45):m, td=mix(t,'#000000',.3), tl=mix(t,'#ffffff',.5), rail=m, core=sep(mix(m,'#000000',.55),'#fbf8f1',.3);
+  P={m, md:mix(m,'#000000',.26), ml:mix(m,'#ffffff',.22), sk:mix(m,'#000000',.6), t, td, tl, a, ad:mix(a,'#000000',.25),
+     edge:sep(td,m,.12), riv:sep(tl,m,.2), emb:lum(m)>.55?mix(m,'#000000',.5):CREAM,
+     rail, core, slot:sep(mix(rail,'#000000',.6),rail,.14), piv:sep(t,rail,.15),
+     grain:lum(m)<.3?mix(m,'#ffffff',.2):mix(m,'#000000',.26), bol:sep(t,m,.15), scr:sep(t,m,.25)}; }
+function cfg(){ if(!S.mtool) S.mtool={body:'swiss', tools:NAMES.slice(), col:{}};
+  const c=S.mtool; if(!BODY_INFO[c.body]) c.body='swiss'; c.col=c.col||{}; c.tools=(c.tools||[]).filter(n=>NAMES.includes(n)); return c; }
+function colOf(b){ const c=cfg(), k=c.col[b]||{}; return {m:k.m||BODY_INFO[b].colors[0][1], t:k.t||TRIMS[0][1]}; }
+function apply(){ const c=cfg(); BODY=c.body; const k=colOf(BODY); setPal(k.m,k.t); LIST=NAMES.filter(n=>c.tools.includes(n)); }
+
+/* ---- the stage: tap to open or close, tap a tool for what it does ---- */
+let T=0, dir=0, OPN=true, last=0, last0=0, el=null, host=null, raf=0, LASTKEY='';
+const MS=2000;
+function tick(now){ if(!el) return; const dt=(now-last)/MS; last=now;
+  if(dir){ T=cl(T+dir*dt); if(dir<0&&!OPN&&T<BODIES[BODY].pre) T=0; if(T===0||T===1) dir=0; }
+  if(sDir){ sT=cl(sT+sDir*(now-last0)/900); if(sT===0){ sDir=0; SEL=-1; } else if(sT===1) sDir=0; } last0=now;
+  const key=BODY+T+OPN+SEL+sT+P.m+P.t+LIST.length; if(key!==LASTKEY){ el.innerHTML=draw(T,OPN); LASTKEY=key; }
+  raf=requestAnimationFrame(tick); }
+function tap(e){
+  if(T===1&&!dir){ if(SEL>=0){ sDir=sDir>=0?-1:1; return; }
+    const pt=el.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const v=pt.matrixTransform(el.getScreenCTM().inverse());
+    const hit=POS.findIndex(p=>p&&v.x>=p[0]&&v.x<=p[0]+p[2]&&v.y>=p[1]&&v.y<=p[1]+p[3]); if(hit>=0){ SEL=hit; sT=0; sDir=1; return; } }
+  if(SEL>=0) return;
+  if(dir) dir=-dir; else { dir=T<.5?1:-1; OPN=dir>0; } }
+function mount(h){ apply(); if(host!==h||!el){ host=h; h.innerHTML=`<div class="mt-stage"><svg viewBox="0 0 400 440"></svg></div><div class="mt-hint">Tap to open · tap a tool to see its uses</div>`;
+    el=h.querySelector('svg'); h.querySelector('.mt-stage').onclick=tap; LASTKEY=''; }
+  const W=h.clientWidth-16, H=h.clientHeight-40, w=Math.max(120,Math.min(W,H*400/440)); el.style.width=w+'px'; el.style.height=(w*440/400)+'px';
+  cancelAnimationFrame(raf); last=last0=performance.now(); raf=requestAnimationFrame(tick); }
+function unmount(){ cancelAnimationFrame(raf); el=null; host=null; }
+/* something in the build changed: a new body starts closed; colours and tools change in place */
+function changed(newBody){ if(newBody){ T=0; dir=0; OPN=true; } SEL=-1; sT=0; sDir=0; apply(); LASTKEY=''; }
+
+/* a closed body, drawn small for the builder */
+function preview(b){ const keep=[BODY,P]; BODY=b; const k=colOf(b); setPal(k.m,k.t); const s=draw(0,true); BODY=keep[0]; P=keep[1]; return `<svg viewBox="50 205 300 110">${s}</svg>`; }
+function toolTile(n){ return `<svg viewBox="-2 -2 54 54">${card(n,0,0,48,48,1)}</svg>`; }
+
+/* ---- the builder sheet: all on one screen, no scrolling; every change shows at once ---- */
+const SHORTN={'Blade, large':'Blade L','Blade, small':'Blade S','Can opener':'Can opener','Wood saw':'Saw','Scissors':'Scissors','Bottle opener':'Bottle op.','Nail file':'Nail file','Fish scaler':'Fish scaler','Reamer':'Reamer','Pliers':'Pliers','Pen':'Pen','Corkscrew':'Corkscrew','Phillips screwdriver':'Phillips','Chisel':'Chisel','Multipurpose hook':'Hook','Magnifying glass':'Magnifier','Tweezers':'Tweezers','Toothpick':'Toothpick','Pin':'Pin','Key ring':'Key ring'};
+function sheet(){
+  const body=`<div class="mt-build">
+    <div class="lab">Body · <b class="mt-bn"></b></div><div class="mt-bodies"></div>
+    <div class="lab">Color · <b class="mt-cn"></b></div><div class="mt-sw" data-k="m"></div>
+    <div class="lab">Trim · <b class="mt-trn"></b></div><div class="mt-sw" data-k="t"></div>
+    <div class="lab mt-tl"><span>Tools · <b class="mt-n"></b> of ${NAMES.length}</span><span><button data-tools="all">All</button><button data-tools="none">None</button></span></div>
+    <div class="mt-tools">${NAMES.map(n=>`<button class="mt-tool" data-tool="${esc(n)}" aria-label="${esc(n)}">${toolTile(n)}<span>${esc(SHORTN[n]||n)}</span></button>`).join('')}</div></div>`;
+  openSheet('Multi-tool', body, null); $('#sh-save').style.visibility='hidden'; $('#sheet').classList.add('fit');
+  const sb=$('#sh-body');
+  const paint=()=>{ const c=cfg(), k=colOf(c.body), cols=BODY_INFO[c.body].colors;
+    sb.querySelector('.mt-bodies').innerHTML=Object.keys(BODY_INFO).map(b=>`<button class="mt-body${b===c.body?' on':''}" data-body="${b}">${preview(b)}<span>${BODY_INFO[b].short}</span></button>`).join('');
+    sb.querySelector('[data-k="m"]').innerHTML=cols.map(([n,v])=>`<button class="mt-swc${v===k.m?' on':''}" data-col="${v}" aria-label="${n}"><i style="background:${v}"></i></button>`).join('');
+    sb.querySelector('[data-k="t"]').innerHTML=TRIMS.map(([n,v])=>`<button class="mt-swc${v===k.t?' on':''}" data-trim="${v}" aria-label="${n}"><i style="background:${v}"></i></button>`).join('');
+    sb.querySelector('.mt-bn').textContent=BODY_INFO[c.body].name;
+    sb.querySelector('.mt-cn').textContent=(cols.find(x=>x[1]===k.m)||cols[0])[0];
+    sb.querySelector('.mt-trn').textContent=(TRIMS.find(x=>x[1]===k.t)||TRIMS[0])[0];
+    sb.querySelectorAll('.mt-tool').forEach(b=>b.classList.toggle('on',c.tools.includes(b.dataset.tool)));
+    sb.querySelector('.mt-n').textContent=c.tools.length; };
+  paint();
+  sb.onclick=e=>{ const c=cfg(); let nb=false;
+    const b=e.target.closest('[data-body]'), m=e.target.closest('[data-col]'), t=e.target.closest('[data-trim]'), tl=e.target.closest('[data-tool]'), all=e.target.closest('[data-tools]');
+    if(b){ if(b.dataset.body===c.body) return; c.body=b.dataset.body; nb=true; }
+    else if(m){ c.col[c.body]={...colOf(c.body), m:m.dataset.col}; }
+    else if(t){ c.col[c.body]={...colOf(c.body), t:t.dataset.trim}; }
+    else if(tl){ const n=tl.dataset.tool; c.tools=c.tools.includes(n)?c.tools.filter(x=>x!==n):NAMES.filter(x=>x===n||c.tools.includes(x)); }
+    else if(all){ c.tools=all.dataset.tools==='all'?NAMES.slice():[]; }
+    else return;
+    save(); changed(nb); paint(); renderHeader(); };
+}
+/* draw any build at any moment, without touching the saved one (used for checking every combination) */
+function snap(b,m,t,tools,tt,sel=-1){ const k=[BODY,P,LIST,SEL,sT]; BODY=b; setPal(m,t); LIST=NAMES.filter(n=>tools.includes(n)); SEL=sel; sT=sel>=0?1:0; const s=draw(tt,true); [BODY,P,LIST,SEL,sT]=k; return s; }
+return {snap, BODY_INFO, TRIMS, NAMES, WIDE, mount, unmount, sheet, cfg, name:()=>BODY_INFO[cfg().body].name, short:()=>BODY_INFO[cfg().body].short, count:()=>cfg().tools.length};
+})();
+function viewTool(){ return ''; }
+function toolLayer(){ let el=document.getElementById('toolv'); if(!el){ el=document.createElement('div'); el.id='toolv'; document.body.appendChild(el); }
+  const top=document.getElementById('app-header').getBoundingClientRect().bottom, f=document.getElementById('app-footer'), fb=f&&f.offsetHeight?f.getBoundingClientRect().top:innerHeight;
+  el.style.top=top+'px'; el.style.height=Math.max(0,fb-top)+'px'; return el; }
+function toolOff(){ const el=document.getElementById('toolv'); if(el){ MT.unmount(); el.remove(); } }
+function afterTool(){ if(ui.tab!=='tool') return toolOff(); MT.mount(toolLayer()); }
+let toolRZ=null; addEventListener('resize',()=>{ if(ui.tab!=='tool') return; clearTimeout(toolRZ); toolRZ=setTimeout(afterTool,120); });
+
 function render(opts={}){ applyPackSpec();
   const idx=TABS.findIndex(t=>t[0]===ui.tab);
   const app=$('#app');
   const dir=opts.dir ?? (idx>=lastTabIdx?'in-r':'in-l');
   lastTabIdx=idx;
-  document.body.classList.toggle('pk-mode', ui.tab==='pack'||ui.tab==='worn'||ui.tab==='all');
+  document.body.classList.toggle('pk-mode', ui.tab==='pack'||ui.tab==='worn'||ui.tab==='all'||ui.tab==='tool');
   const v=document.createElement('div'); v.className='view'+(opts.anim?' '+dir:'');
-  v.innerHTML=({all:viewAll, pack:viewPack, worn:viewWorn, stats:viewStats, food:viewFood, data:viewData})[ui.tab](opts);
+  v.innerHTML=({tool:viewTool, all:viewAll, pack:viewPack, worn:viewWorn, stats:viewStats, food:viewFood, data:viewData})[ui.tab](opts);
   app.replaceChildren(v);
   renderHeader(opts.anim); renderFooter(); moveInk();
   if(ui.tab==='pack') afterPack(opts);
   if(ui.tab==='stats') afterStats();
   if(ui.tab==='all') requestAnimationFrame(afterAll); else allOff();
+  if(ui.tab==='tool') requestAnimationFrame(afterTool); else toolOff();
 }
 function refresh(){ render({anim:false}); }
 
@@ -4470,6 +4802,13 @@ function bagCard(b){
     return `<g ${live?`data-bagitem="${p.it.id}"`:''} ${fo}>${shadowOf(cx,cy,cw,ch,op)}<svg x="${cx}" y="${cy}" width="${cw}" height="${ch}" overflow="visible"><rect x="${sw/2}" y="${sw/2}" width="${cw-sw}" height="${ch-sw}" rx="${rx}" fill="${T.c}" style="stroke:#f6f1e6;stroke-width:${sw}px"/><svg x="${ip}" y="${ip}" width="${cw-ip*2}" height="${ch-ip*2}" viewBox="${T.vb}" preserveAspectRatio="xMidYMid meet">${T.sil}</svg></svg>${qtyCoin(cx,cy,cw,ch,p.it.qty)}</g>`; };
   const fo=b.fade!=null?`style="opacity:${b.fade.toFixed(2)}"`:'';
   const inner=bagsInside(bag), loose=bagItems(bag);
+  /* a closed dry bag shows faint soft shadows of what's inside; they fade as it opens, and back as it closes */
+  if(!zip&&!bear&&Lb.L.length){ const hv=b.mix!=null?1-b.mix:(open?0:1); if(hv>0.001){
+    const gp=12, Wo=Math.max(Lb.w,Lb.h)*100, aw=W-8-gp, ah=ih-gp;
+    const L=sqLay(bag,Wo-8-gp,Wo-bot-iy-gp), cell=Math.min(aw/L.cu,ah/L.ru), ox=4+gp/2+(aw-cell*L.cu)/2, oy=iy+gp/2+(ah-cell*L.ru)/2;
+    let h=`<filter id="${id}hb" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter><g filter="url(#${id}hb)">`;
+    for(const p of L.L){ const cx=ox+p.x*cell+gp/2, cy=oy+p.y*cell+gp/2, cw=p.w*cell-gp, ch=p.h*cell-gp; h+=`<rect x="${n2(cx)}" y="${n2(cy)}" width="${n2(cw)}" height="${n2(ch)}" rx="${n2(Math.min(cw,ch)*.18)}" fill="#000"/>`; }
+    s+=`<g clip-path="url(#${id})" opacity="${n2(.06*hv)}" pointer-events="none">${h}</g></g>`; } }
   if(bear){
     /* everything fits: the cards shrink to the canister, 8px from its walls, 4px apart; blurred while it's closed.
        While it opens or closes, each card glides from its place in the tall canister to its place in the square one. */
@@ -4547,7 +4886,7 @@ function dryTop(W,R,t,id,c,dk,cream){
 /* open: the bag grows to fill the pocket while everything else fades; close: it shrinks back into place */
 let bagBusy=false;
 /* dry bags take a little longer, so the buckle and roll-top can be seen opening */
-const dryMs=(id,opening)=>{ const bg=(S.bags||[]).find(x=>x.id===id); return bg&&!isZip(bg)&&!isBear(bg)?(opening?760:640):(opening?420:380); };
+const dryMs=(id,opening)=>{ const bg=(S.bags||[]).find(x=>x.id===id); return bg&&!isZip(bg)&&!isBear(bg)?760:420; };
 function svgRect(el){ return ['x','y','width','height'].map(a=>+el.getAttribute(a)); }
 function tweenSvg(el,from,to,ms,done){ const t0=performance.now(), ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const step=now=>{ const p=Math.min(1,(now-t0)/ms), e=ease(p); ['x','y','width','height'].forEach((a,i)=>el.setAttribute(a,(from[i]+(to[i]-from[i])*e).toFixed(2))); if(p<1) requestAnimationFrame(step); else done&&done(); };
@@ -4555,16 +4894,24 @@ function tweenSvg(el,from,to,ms,done){ const t0=performance.now(), ease=t=>t<.5?
 function tweenBag(id,from,to,ms,opening,done){ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   /* the moving bag is drawn in its own layer above the pack, so redrawing it each frame doesn't repaint the whole pack (smooth on phones).
      The clock starts on the first drawn frame, so a slow first frame can't make it skip ahead. */
-  let t0=null, ov=null, og=null, blk0=null, B0=null;
+  let t0=null, ov=null, og=null, blk0=null, B0=null, pre=null, preFe=null;
   const finish=()=>{ const blk=document.querySelector(`#pk .sec.act [data-bag="${id}"]`), B=B0||BAGB[id]; if(blk&&B) blk.innerHTML=bagCard(B); if(ov) ov.remove(); done&&done(); };
   const step=now=>{ const blk=document.querySelector(`#pk .sec.act [data-bag="${id}"]`), B=BAGB[id]; if(!blk||!B){ if(ov) ov.remove(); done&&done(); return; }
+    if(t0===null&&!opening&&isBear(B.bag)&&!pre){ pre=now; const m=blk.parentNode.getScreenCTM();
+      ov=document.createElementNS('http://www.w3.org/2000/svg','svg'); ov.setAttribute('class','bagov'); ov.setAttribute('aria-hidden','true');
+      const gg=document.createElementNS('http://www.w3.org/2000/svg','g'); gg.setAttribute('transform',`matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+      const inn=document.createElementNS('http://www.w3.org/2000/svg','g'); inn.setAttribute('class','blk tl bagb'); gg.appendChild(inn); ov.appendChild(gg); document.body.appendChild(ov);
+      og=inn; B0=B; blk.innerHTML=''; const g0=gapU(B.k||0);
+      og.innerHTML=bagCard({...B, tw:1, forceOpen:1, mix:1, blur:0, x:from[0]-g0/2, y:from[1]-g0/2, w:from[2]+g0, h:from[3]+g0}); preFe=og.querySelector('feGaussianBlur'); }
+    if(pre&&t0===null){ const q=Math.min(1,(now-pre)/260); if(preFe) preFe.setAttribute('stdDeviation',(7*q).toFixed(2)); if(q<1){ requestAnimationFrame(step); return; } }
+    if(t0===null&&pre){ t0=now; }
     if(t0===null){ t0=now; B0=B; const m=blk.parentNode.getScreenCTM();
       ov=document.createElementNS('http://www.w3.org/2000/svg','svg'); ov.setAttribute('class','bagov'); ov.setAttribute('aria-hidden','true');
       og=document.createElementNS('http://www.w3.org/2000/svg','g'); og.setAttribute('transform',`matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
       const inn=document.createElementNS('http://www.w3.org/2000/svg','g'); inn.setAttribute('class','blk tl bagb'); og.appendChild(inn); ov.appendChild(og); document.body.appendChild(ov);
       blk0=blk; blk.innerHTML=''; og=inn; }
     const p=Math.min(1,(now-t0)/ms), e=ease(p), g=gapU(B.k||0), r=[0,1,2,3].map(i=>from[i]+(to[i]-from[i])*e), wc=B.lay.w*100, wo=Math.max(B.lay.w,B.lay.h)*100, bl=isBear(B.bag)?7:null, Wu=opening?wc+(wo-wc)*e:wo+(wc-wo)*e;
-    og.innerHTML=bagCard({...B, tw:1, Wu, blur:bl, mix:opening?e:1-e, mv:(p<.5?12*p*p:3*Math.pow(2-2*p,2))/3, x:r[0]-g/2, y:r[1]-g/2, w:r[2]+g, h:r[3]+g, fade:opening?Math.max(0,Math.min(1,(p-.3)/.7)):null});
+    og.innerHTML=bagCard({...B, tw:1, forceOpen:1, Wu, blur:bl, mix:opening?e:1-e, mv:(p<.5?12*p*p:3*Math.pow(2-2*p,2))/3, x:r[0]-g/2, y:r[1]-g/2, w:r[2]+g, h:r[3]+g, fade:Math.max(0,Math.min(1,((opening?p:1-p)-.3)/.7))});
     if(p<1) requestAnimationFrame(step); else {
       /* a bear canister grows to its full size still blurred, then its contents come into focus */
       if(opening&&isBear(B.bag)){ og.innerHTML=bagCard({...B, blur:7}); const fe=og.querySelector('feGaussianBlur'); let t1=null;
@@ -4593,9 +4940,9 @@ function closeNested(bag){
   const P=bagEls(bag.in); if(!P.g){ bagBusy=false; return; }
   const nest=P.g.querySelector(`[data-zipin="${bag.id}"]`), ns=nest&&nest.querySelector(':scope > svg'); if(!ns){ bagBusy=false; return; }
   nest.style.opacity='0'; const to=rectIn(P.g.parentNode,svgScreen(ns));
-  P.g.style.transition='none'; P.g.style.opacity='0'; requestAnimationFrame(()=>{ P.g.style.transition='opacity .3s'; P.g.style.opacity='1'; });
+  P.g.style.transition='none'; P.g.style.opacity='0'; requestAnimationFrame(()=>{ P.g.style.transition='opacity .3s .12s'; P.g.style.opacity='1'; });   /* comes back in the last moments, as it left in the first */
   const tmp=document.createElementNS('http://www.w3.org/2000/svg','g'); tmp.setAttribute('class','blk tl bagb'); tmp.setAttribute('data-bag',bag.id); P.g.parentNode.appendChild(tmp);
-  tweenBag(bag.id,from,to,380,false,()=>{ tmp.remove(); nest.style.transition='none'; nest.style.opacity=''; bagBusy=false; });
+  tweenBag(bag.id,from,to,420,false,()=>{ tmp.remove(); nest.style.transition='none'; nest.style.opacity=''; bagBusy=false; });
 }
 function toggleBag(id){
   if(bagBusy) return; bagBusy=true;
@@ -4613,7 +4960,8 @@ function toggleBag(id){
     const B=bagEls(id); if(!B.s||!from){ bagBusy=false; return; }
     const to=svgRect(B.s); B.others.forEach(o=>{ o.style.transition='none'; o.style.opacity='0'; });
     B.s.parentNode.parentNode.appendChild(B.s.parentNode);
-    requestAnimationFrame(()=>{ B.others.forEach(o=>{ o.style.transition='opacity .3s .12s'; o.style.opacity='1'; }); });
+    { const bg=(S.bags||[]).find(x=>x.id===id), dly=(dryMs(id,false)+(bg&&isBear(bg)?260:0)-280)/1000;   /* the rest come back over the end of the close, mirroring how they left at the start of the open */
+      requestAnimationFrame(()=>{ B.others.forEach(o=>{ o.style.transition=`opacity .28s ${dly.toFixed(2)}s`; o.style.opacity='1'; }); }); }
     tweenBag(id,from,to,dryMs(id,false),false,()=>{ bagBusy=false; });
   }
 }
@@ -6028,6 +6376,7 @@ document.addEventListener('click',e=>{
     case 'worn-zone': wornAdd(a.dataset.zone); break;
     case 'worn-item': wornPick(id); break;
     case 'packs':{ packsSheet(); break; }
+    case 'mt-build':{ MT.sheet(); break; }
     case 'add-item':{ const zb=ui.bagZoom&&(S.bags||[]).find(b=>b.id===ui.bagZoom); if(zb){ addHere(zb.sec,zb.id); break; } if(ui.zoom&&ui.zoom!=='hyd'){ addHere(ui.zoom,null); break; } itemForm(null, ui.zoom==='hyd'?'hyd':null); break; }
     case 'edit-item': itemForm(S.items.find(i=>i.id===id)); break;
     case 'add-food': foodForm(null); break;
